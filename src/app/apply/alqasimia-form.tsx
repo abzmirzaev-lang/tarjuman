@@ -9,6 +9,7 @@ import { supabase } from '@/lib/supabase/client'
 import type { AppLanguage } from '@/types'
 import { SAUDI_PACKAGES, SAUDI_FEATURES } from '@/lib/saudiPackages'
 import { cn } from '@/lib/utils'
+import { BACHELOR_PROGRAMS, MASTER_PROGRAMS, type Program } from '@/lib/qasimiaPrograms'
 import { toast } from 'sonner'
 
 // ── Language options ──────────────────────────────────────────────────────────
@@ -28,28 +29,7 @@ const LANGUAGE_OPTIONS = [
 
 // ── Programs ─────────────────────────────────────────────────────────────────
 
-export interface Program {
-  ar: string
-  ru: string
-  uz: string
-}
-
-export const BACHELOR_PROGRAMS: Program[] = [
-  { ar: 'تفسير وعلوم القرآن',        ru: 'Толкование и науки Корана',        uz: 'Tafsir va Qur\'on fanlari' },
-  { ar: 'اللغة العربية وآدابها',      ru: 'Арабский язык и литература',       uz: 'Arab tili va adabiyoti' },
-  { ar: 'الإعلام',                    ru: 'Медиа и журналистика',              uz: 'Media va jurnalistika' },
-  { ar: 'الاقتصاد',                   ru: 'Экономика',                         uz: 'Iqtisodiyot' },
-  { ar: 'أصول الدين',                 ru: 'Основы религии (Акыда)',            uz: 'Din asoslari (Aqida)' },
-  { ar: 'الفقه وأصوله',               ru: 'Исламское право (Фикх)',            uz: 'Islom huquqi (Fiqh)' },
-  { ar: 'الحضارة والتاريخ الإسلامي',  ru: 'Исламская цивилизация и история',   uz: 'Islom sivilizatsiyasi va tarixi' },
-  { ar: 'القراءات',                   ru: 'Чтение Корана (Кираат)',            uz: 'Qur\'on qiroati (Qiroat)' },
-]
-
-export const MASTER_PROGRAMS: Program[] = [
-  { ar: 'اللغة العربية وآدابها', ru: 'Арабский язык и литература', uz: 'Arab tili va adabiyoti' },
-  { ar: 'الفقه وأصوله',          ru: 'Исламское право (Фикх)',     uz: 'Islom huquqi (Fiqh)' },
-  { ar: 'التفسير والحديث',        ru: 'Тафсир и хадисоведение',    uz: 'Tafsir va hadis ilmi' },
-]
+// Faculties live in src/lib/qasimiaPrograms.ts (shared with the API route)
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 
@@ -106,6 +86,7 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
   const [selectedPrograms, setSelectedPrograms] = useState<string[]>([])
   const [pkg, setPkg] = useState<AqPackageId | ''>('')
   const [showOffer, setShowOffer] = useState(false)
+  const [honeypot, setHoneypot] = useState('')
 
   const ru = lang === 'ru'
   const uz = lang === 'uz'
@@ -113,6 +94,7 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
     ru ? ruText : uz ? uzText : enText
 
   const [form, setForm] = useState({
+    full_name: '',
     email: '',
     phone: '',
     extra_phone: '',
@@ -136,7 +118,7 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
 
   const validate = () => {
     const required: string[] = [
-      form.email, form.phone, form.nearest_airport,
+      form.full_name, form.email, form.phone, form.nearest_airport,
       form.father_name, form.father_phone,
       form.mother_name, form.mother_phone,
       form.school_name, form.school_language, form.gpa, form.known_languages,
@@ -147,6 +129,10 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
         'Barcha majburiy maydonlarni to\'ldiring',
         'Fill all required fields'
       ))
+      return false
+    }
+    if (form.full_name.trim().length < 3) {
+      toast.error(t('Укажите полное имя', 'To\'liq ismingizni kiriting', 'Enter your full name'))
       return false
     }
     if (!form.email.toLowerCase().trim().endsWith('@gmail.com')) {
@@ -190,77 +176,40 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
   }
 
   const handleSubmit = async () => {
-    if (!user || loading || !pkg) return
+    if (loading || !pkg) return
     if (!validate()) { setShowOffer(false); return }
     setLoading(true)
     try {
-      const meta = user.user_metadata ?? {}
-      const accountName: string = meta.full_name || meta.name || user.email || form.email
-
-      const extraData = {
-        university: 'Al Qasimia University',
-        degree_type: degreeType,
-        programs: selectedPrograms,
-        package: pkg,
-        package_price_usd: SAUDI_PACKAGES[pkg].priceUSD,
-        email: form.email.trim(),
-        mobile: form.phone,
-        extra_phone: form.extra_phone,
-        social_media: form.social_media,
-        nearest_airport: form.nearest_airport,
-        father: { name: form.father_name, phone: form.father_phone },
-        mother: { name: form.mother_name, phone: form.mother_phone },
-        school_name: form.school_name,
-        school_language: form.school_language,
-        gpa: form.gpa,
-        known_languages: form.known_languages,
-      }
-
-      const { data: app, error: appErr } = await supabase
-        .from('applications')
-        .insert({
-          user_id:            user.id,
-          country:            'AE',
-          service_package:    pkg,
-          status:             'REGISTERED',
-          full_name:          accountName,
-          citizenship:        null,
-          date_of_birth:      null,
-          phone:              form.phone,
-          telegram:           null,
-          education_level:    degreeType,
-          gender:             null,
-          marital_status:     null,
-          arabic_level:       null,
-          english_level:      null,
-          guardian_name:      form.father_name || null,
-          guardian_phone:     form.father_phone || null,
-          guardian_email:     null,
-          selected_faculties: selectedPrograms.map(p => ({
-            university_id:   'alqasimia',
-            university_name: 'Al Qasimia University',
-            faculty:         p,
-          })),
-          extra_data: extraData,
-        })
-        .select()
-        .single()
-
-      if (appErr) throw appErr
-      setAppId(app.id)
-
-      // Notify admin about new application
-      fetch('/api/notifications/new-application', {
+      // Account is optional: if signed in, the application is linked to it
+      const { data: { session } } = await supabase.auth.getSession()
+      const res = await fetch('/api/apply-qasimia', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ applicationId: app.id }),
-      }).catch(() => {})
-
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify({
+          ...form,
+          degree_type: degreeType,
+          programs: selectedPrograms,
+          package: pkg,
+          lang,
+          website: honeypot,
+        }),
+      })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        throw new Error(res.status === 429
+          ? t('Слишком много попыток, попробуйте позже', 'Juda ko\'p urinish, keyinroq urinib ko\'ring', 'Too many attempts, try again later')
+          : t('Проверьте поля анкеты и попробуйте ещё раз', 'Anketa maydonlarini tekshirib, qayta urinib ko\'ring', 'Check the form fields and try again'))
+      }
+      setAppId(json.id ?? null)
+      setShowOffer(false)
       setSuccessModal(true)
     } catch (err: any) {
       toast.error(err.message || 'Error')
-      setLoading(false)
     }
+    setLoading(false)
   }
 
   const phonePlaceholder = '+998901234567'
@@ -299,25 +248,33 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
           <Card>
             <SectionHeader title={t('Контакты', 'Aloqa', 'Contacts')} lang={lang} />
             <div className="p-4 sm:p-6 space-y-4">
+              <Field label={t('Полное имя (как в паспорте)', 'To\'liq ism (pasportdagidek)', 'Full name (as in passport)')} required>
+                <input value={form.full_name} onChange={e => setF('full_name', e.target.value)}
+                  placeholder="Karimov Akmal" className={INPUT} maxLength={200} />
+                <p className="text-xs text-muted mt-1">{latinHint}</p>
+              </Field>
+              {/* Honeypot for bots: hidden from people */}
+              <input type="text" name="website" value={honeypot} onChange={e => setHoneypot(e.target.value)}
+                tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
               <Field label="Gmail" required>
                 <input type="email" value={form.email} onChange={e => setF('email', e.target.value)}
-                  placeholder="example@gmail.com" className={INPUT} />
+                  placeholder="example@gmail.com" className={INPUT} maxLength={200} />
               </Field>
               <Field label={t('Номер телефона', 'Telefon raqami', 'Phone number')} required>
                 <input type="tel" value={form.phone} onChange={e => setF('phone', e.target.value)}
-                  placeholder={phonePlaceholder} className={INPUT} />
+                  placeholder={phonePlaceholder} className={INPUT} maxLength={200} />
               </Field>
               <Field label={t('Дополнительный номер', 'Qo\'shimcha raqam', 'Additional number')}>
                 <input type="tel" value={form.extra_phone} onChange={e => setF('extra_phone', e.target.value)}
-                  placeholder={phonePlaceholder} className={INPUT} />
+                  placeholder={phonePlaceholder} className={INPUT} maxLength={200} />
               </Field>
               <Field label="Instagram / Facebook">
                 <input value={form.social_media} onChange={e => setF('social_media', e.target.value)}
-                  placeholder={t('@username или ссылка', '@username yoki havola', '@username or link')} className={INPUT} />
+                  placeholder={t('@username или ссылка', '@username yoki havola', '@username or link')} className={INPUT} maxLength={200} />
               </Field>
               <Field label={t('Ближайший аэропорт', 'Eng yaqin aeroport', 'Nearest airport')} required>
                 <input value={form.nearest_airport} onChange={e => setF('nearest_airport', e.target.value)}
-                  placeholder={t('Ташкент (TAS)', 'Toshkent (TAS)', 'Tashkent (TAS)')} className={INPUT} />
+                  placeholder={t('Ташкент (TAS)', 'Toshkent (TAS)', 'Tashkent (TAS)')} className={INPUT} maxLength={200} />
               </Field>
             </div>
           </Card>
@@ -328,21 +285,21 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
             <div className="p-4 sm:p-6 space-y-4">
               <Field label={t('Фамилия и имя отца (на английском)', 'Otasining familiyasi va ismi (inglizcha)', "Father's last and first name (in English)")} required>
                 <input value={form.father_name} onChange={e => setF('father_name', e.target.value)}
-                  placeholder="Karimov Akmal" className={INPUT} />
+                  placeholder="Karimov Akmal" className={INPUT} maxLength={200} />
                 <p className="text-xs text-muted mt-1">{latinHint}</p>
               </Field>
               <Field label={t('Номер отца', 'Otasining raqami', "Father's phone")} required>
                 <input type="tel" value={form.father_phone} onChange={e => setF('father_phone', e.target.value)}
-                  placeholder={phonePlaceholder} className={INPUT} />
+                  placeholder={phonePlaceholder} className={INPUT} maxLength={200} />
               </Field>
               <Field label={t('Фамилия и имя матери (на английском)', 'Onasining familiyasi va ismi (inglizcha)', "Mother's last and first name (in English)")} required>
                 <input value={form.mother_name} onChange={e => setF('mother_name', e.target.value)}
-                  placeholder="Karimova Dilnoza" className={INPUT} />
+                  placeholder="Karimova Dilnoza" className={INPUT} maxLength={200} />
                 <p className="text-xs text-muted mt-1">{latinHint}</p>
               </Field>
               <Field label={t('Номер матери', 'Onasining raqami', "Mother's phone")} required>
                 <input type="tel" value={form.mother_phone} onChange={e => setF('mother_phone', e.target.value)}
-                  placeholder={phonePlaceholder} className={INPUT} />
+                  placeholder={phonePlaceholder} className={INPUT} maxLength={200} />
               </Field>
             </div>
           </Card>
@@ -352,7 +309,7 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
             <SectionHeader title={t('Образование', 'Ta\'lim', 'Education')} lang={lang} />
             <div className="p-4 sm:p-6 space-y-4">
               <Field label={t('Название школы, где учились', 'O\'qigan maktabingiz nomi', 'Name of your school')} required>
-                <input value={form.school_name} onChange={e => setF('school_name', e.target.value)} className={INPUT} />
+                <input value={form.school_name} onChange={e => setF('school_name', e.target.value)} className={INPUT} maxLength={200} />
               </Field>
               <Field label={t('Язык обучения', 'O\'qitish tili', 'Language of instruction')} required>
                 <select value={form.school_language} onChange={e => setF('school_language', e.target.value)} className={SELECT}>
@@ -364,7 +321,7 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
               </Field>
               <Field label={t('Средний балл (GPA)', 'O\'rtacha ball (GPA)', 'GPA / average grade')} required>
                 <input value={form.gpa} onChange={e => setF('gpa', e.target.value)}
-                  placeholder="4.5 / 5.0" className={INPUT} />
+                  placeholder="4.5 / 5.0" className={INPUT} maxLength={200} />
               </Field>
 
               {/* Языки */}
@@ -616,12 +573,12 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
               </svg>
               {t('Подписаться на канал @tarjumanedu', '@tarjumanedu kanaliga obuna bo\'lish', 'Subscribe to @tarjumanedu')}
             </a>
-            <button
+            {user && appId && <button
               onClick={() => router.push(`/dashboard?app=${appId}`)}
               className="w-full py-3 rounded-xl border border-border text-muted text-sm font-medium hover:bg-surface transition-colors"
             >
               {t('Перейти в личный кабинет', "Shaxsiy kabinetga o'tish", 'Go to Dashboard')}
-            </button>
+            </button>}
           </motion.div>
         </div>
       )}
