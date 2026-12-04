@@ -65,6 +65,8 @@ export async function POST(req: NextRequest) {
       father_phone:    str(body.father_phone, true),
       mother_name:     str(body.mother_name, true),
       mother_phone:    str(body.mother_phone, true),
+      friend_name:     str(body.friend_name, true),
+      friend_phone:    str(body.friend_phone, true),
       school_name:     str(body.school_name, true),
       school_language: str(body.school_language, true),
       gpa:             str(body.gpa, true),
@@ -74,7 +76,7 @@ export async function POST(req: NextRequest) {
     if (bad) return NextResponse.json({ error: `invalid_${bad[0]}` }, { status: 400 })
     if ((f.full_name as string).length < 3) return NextResponse.json({ error: 'invalid_full_name' }, { status: 400 })
     if (!GMAIL_RE.test(f.email as string)) return NextResponse.json({ error: 'invalid_email' }, { status: 400 })
-    for (const k of ['phone', 'father_phone', 'mother_phone', 'extra_phone'] as const) {
+    for (const k of ['phone', 'father_phone', 'mother_phone', 'friend_phone', 'extra_phone'] as const) {
       if (f[k] && !PHONE_RE.test(f[k] as string)) return NextResponse.json({ error: `invalid_${k}` }, { status: 400 })
     }
 
@@ -114,6 +116,7 @@ export async function POST(req: NextRequest) {
       nearest_airport: f.nearest_airport,
       father: { name: f.father_name, phone: f.father_phone },
       mother: { name: f.mother_name, phone: f.mother_phone },
+      friend: { name: f.friend_name, phone: f.friend_phone },
       school_name: f.school_name,
       school_language: f.school_language,
       gpa: f.gpa,
@@ -152,6 +155,7 @@ export async function POST(req: NextRequest) {
       `Имя: ${f.full_name}\n` +
       `Gmail: ${extraData.email}\n` +
       `Телефон: ${f.phone}\n` +
+      `Знакомый: ${f.friend_name}, ${f.friend_phone}\n` +
       `Уровень: ${degree === 'master' ? 'Магистратура' : 'Бакалавриат'}\n` +
       `Факультеты: ${programs.join(', ')}\n` +
       `Тариф: ${pkg === 'VIP' ? 'VIP' : 'Standard'} — $${price}\n` +
