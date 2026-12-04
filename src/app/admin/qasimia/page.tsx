@@ -5,8 +5,8 @@ import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   ArrowLeft, Search, RefreshCw, X, Loader2, Upload, Download, Trash2,
-  Eye, EyeOff, Copy, Check, Mail, Phone, Plane, Users, School,
-  GraduationCap, Package as PackageIcon, FileText, Lock, Languages, Send,
+  Check, Mail, Phone, Plane, Users, School,
+  GraduationCap, Package as PackageIcon, FileText, Languages, Send,
   User, Instagram, Award, CreditCard,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -35,8 +35,6 @@ interface AqExtra {
   school_language?: string
   gpa?: string
   known_languages?: string
-  portal_login?: string | null
-  portal_password?: string | null
   admin_documents?: DocEntry[]
   admin_translated_documents?: DocEntry[]
   [k: string]: any
@@ -121,26 +119,6 @@ function Avatar({ email }: { email: string }) {
   )
 }
 
-function PasswordField({ value }: { value: string }) {
-  const [show, setShow] = useState(false)
-  const [copied, setCopied] = useState(false)
-  return (
-    <div className="flex items-center gap-1.5">
-      <span className="font-mono text-sm">{show ? value : '••••••••'}</span>
-      <button type="button" onClick={() => setShow(s => !s)} className="text-muted hover:text-ink p-1">
-        {show ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-      </button>
-      <button
-        type="button"
-        onClick={() => { navigator.clipboard.writeText(value); setCopied(true); setTimeout(() => setCopied(false), 1500) }}
-        className="text-muted hover:text-ink p-1"
-      >
-        {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-      </button>
-    </div>
-  )
-}
-
 // ── Document list (used for both original + translated) ────────────────────
 
 function DocSection({
@@ -220,11 +198,6 @@ export default function AdminQasimiaPage() {
   const [selected, setSelected] = useState<AqApp | null>(null)
   const [detailOpen, setDetailOpen] = useState(false)
 
-  const [credModalFor, setCredModalFor] = useState<AqApp | null>(null)
-  const [credLogin, setCredLogin] = useState('')
-  const [credPassword, setCredPassword] = useState('')
-  const [credSaving, setCredSaving] = useState(false)
-
   const [busyId, setBusyId] = useState<string | null>(null)
   const [uploadingCategory, setUploadingCategory] = useState<'original' | 'translated' | null>(null)
 
@@ -271,15 +244,15 @@ export default function AdminQasimiaPage() {
     setSelected(prev => prev?.id === id ? { ...prev, ...patch } : prev)
   }
 
-  async function moveTo(app: AqApp, to: AqStatus, extra: Record<string, string> = {}) {
+  async function moveTo(app: AqApp, to: AqStatus) {
     const res = await authFetch(`/api/admin/qasimia/${app.id}/status`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ to, ...extra }),
+      body: JSON.stringify({ to }),
     })
     const json = await res.json()
     if (!res.ok) throw new Error(json.error ?? 'Ошибка')
-    patchApp(app.id, { status: to, extra_data: json.extra_data ?? app.extra_data })
+    patchApp(app.id, { status: to })
   }
 
   async function markPaid(app: AqApp) {
@@ -289,21 +262,11 @@ export default function AdminQasimiaPage() {
     setBusyId(null)
   }
 
-  function openCredModal(app: AqApp) {
-    setCredModalFor(app)
-    setCredLogin(app.extra_data?.portal_login ?? '')
-    setCredPassword(app.extra_data?.portal_password ?? '')
-  }
-
-  async function saveTranslationReady() {
-    if (!credModalFor) return
-    setCredSaving(true)
-    try {
-      await moveTo(credModalFor, 'UNDER_REVIEW', { login: credLogin.trim(), password: credPassword.trim() })
-      toast.success('Перевод готов — клиент перемещён')
-      setCredModalFor(null)
-    } catch (e: any) { toast.error(e.message ?? 'Ошибка') }
-    setCredSaving(false)
+  async function markTranslated(app: AqApp) {
+    setBusyId(app.id)
+    try { await moveTo(app, 'UNDER_REVIEW'); toast.success('Перевод готов — клиент перемещён') }
+    catch (e: any) { toast.error(e.message ?? 'Ошибка') }
+    setBusyId(null)
   }
 
   async function markSubmitted(app: AqApp) {
@@ -446,10 +409,11 @@ export default function AdminQasimiaPage() {
                         {col.status === 'PAID' && (
                           <button
                             type="button"
-                            onClick={e => { e.stopPropagation(); openCredModal(app) }}
-                            className="mt-3 w-full h-8 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:opacity-90 flex items-center justify-center gap-1.5"
+                            onClick={e => { e.stopPropagation(); markTranslated(app) }}
+                            disabled={busyId === app.id}
+                            className="mt-3 w-full h-8 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-1.5"
                           >
-                            <Languages className="w-3.5 h-3.5" />
+                            {busyId === app.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Languages className="w-3.5 h-3.5" />}
                             Перевод готов
                           </button>
                         )}
@@ -473,37 +437,6 @@ export default function AdminQasimiaPage() {
           })}
         </div>
       </div>
-
-      {/* Translation-ready modal (stage 2 → 3), portal access optional */}
-      <AnimatePresence>
-        {credModalFor && (
-          <motion.div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setCredModalFor(null)}>
-            <motion.div
-              className="bg-white rounded-2xl p-6 w-full max-w-sm" initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}
-              onClick={e => e.stopPropagation()}
-            >
-              <h3 className="text-base font-bold text-ink mb-1">Перевод готов</h3>
-              <p className="text-xs text-muted mb-4">Если есть доступ к порталу Al Qasimia — сохраните логин и пароль (необязательно)</p>
-              <div className="space-y-3">
-                <div>
-                  <label className="text-xs font-semibold text-muted">Логин</label>
-                  <input value={credLogin} onChange={e => setCredLogin(e.target.value)} className="mt-1 w-full h-10 px-3 rounded-lg border border-[#E7E1D3] text-sm focus:outline-none focus:ring-2 focus:ring-brand/30" />
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-muted">Пароль</label>
-                  <input value={credPassword} onChange={e => setCredPassword(e.target.value)} className="mt-1 w-full h-10 px-3 rounded-lg border border-[#E7E1D3] text-sm focus:outline-none focus:ring-2 focus:ring-brand/30" />
-                </div>
-              </div>
-              <div className="flex gap-2 mt-5">
-                <button onClick={() => setCredModalFor(null)} className="flex-1 h-10 rounded-lg border border-[#E7E1D3] text-sm font-semibold text-ink">Отмена</button>
-                <button onClick={saveTranslationReady} disabled={credSaving} className="flex-1 h-10 rounded-lg bg-[#1B4332] text-white text-sm font-semibold disabled:opacity-50 flex items-center justify-center gap-1.5">
-                  {credSaving && <Loader2 className="w-4 h-4 animate-spin" />} Сохранить
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Detail modal */}
       <AnimatePresence>
@@ -590,17 +523,6 @@ export default function AdminQasimiaPage() {
                   {priceOf(selected) != null && <span className="text-sm text-muted">${priceOf(selected)}</span>}
                 </div>
 
-                {/* Portal credentials */}
-                {(ex.portal_login || ex.portal_password) && (
-                  <div className="rounded-xl bg-[#F5F1E8] p-4">
-                    <div className="flex items-center gap-2 mb-2"><Lock className="w-4 h-4 text-muted" /><p className="text-xs font-semibold uppercase tracking-wide text-muted">Портал Al Qasimia — доступ</p></div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div><p className="text-xs text-muted mb-0.5">Логин</p><p className="text-sm font-mono text-ink">{ex.portal_login}</p></div>
-                      <div><p className="text-xs text-muted mb-0.5">Пароль</p>{ex.portal_password && <PasswordField value={ex.portal_password} />}</div>
-                    </div>
-                  </div>
-                )}
-
                 {/* Documents */}
                 <DocSection
                   title="Документы"
@@ -628,8 +550,8 @@ export default function AdminQasimiaPage() {
                   </button>
                 )}
                 {(selected.status === 'PAID' || selected.status === 'IN_PROGRESS') && (
-                  <button onClick={() => openCredModal(selected)} className="w-full h-11 rounded-xl bg-blue-600 text-white text-sm font-semibold flex items-center justify-center gap-2">
-                    <Languages className="w-4 h-4" /> Перевод готов
+                  <button onClick={() => markTranslated(selected)} disabled={busyId === selected.id} className="w-full h-11 rounded-xl bg-blue-600 text-white text-sm font-semibold disabled:opacity-50 flex items-center justify-center gap-2">
+                    {busyId === selected.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Languages className="w-4 h-4" />} Перевод готов
                   </button>
                 )}
                 {selected.status === 'UNDER_REVIEW' && (

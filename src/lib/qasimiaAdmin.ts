@@ -1,6 +1,6 @@
 // Shared bits for the Al Qasimia (UAE) admin board. Al Qasimia applications live
-// in public.applications with country = 'AE'; admin-only data (portal access,
-// uploaded/translated documents) is kept inside the application's extra_data JSON,
+// in public.applications with country = 'AE'; admin-only data (uploaded and
+// translated documents) is kept inside the application's extra_data JSON,
 // so no schema change is needed.
 
 export const AQ_COUNTRY = 'AE'
