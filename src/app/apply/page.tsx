@@ -173,8 +173,12 @@ function ApplyContent() {
         if (draft.selectedFaculties) setSelectedFaculties(draft.selectedFaculties)
         if (draft.pkg)              setPkg(draft.pkg)
         if (draft.comment)          setComment(draft.comment)
+        if (draft.selectedCountry)  return
       }
     } catch {}
+    // Links like /apply?country=AE (Al Qasimia pages) preselect the country
+    const countryParam = searchParams.get('country')
+    if (countryParam === 'AE') setSelectedCountry('AE')
   }, [])
 
   // Save draft to localStorage whenever key state changes
@@ -798,7 +802,7 @@ function ApplyContent() {
 
               <div className="grid grid-cols-1 gap-3 mb-10">
                 {([
-                  { code: 'AE', iso: 'ae', nameRu: 'ОАЭ',               nameEn: 'UAE',                 descRu: 'Современное образование в Дубае и Абу-Даби',    descEn: 'Modern education in Dubai & Abu Dhabi', closed: true },
+                  { code: 'AE', iso: 'ae', nameRu: 'ОАЭ',               nameEn: 'UAE',                 descRu: 'Современное образование в Дубае и Абу-Даби',    descEn: 'Modern education in Dubai & Abu Dhabi' },
                   { code: 'SA', iso: 'sa', nameRu: 'Саудовская Аравия', nameEn: 'Saudi Arabia',       descRu: 'Ведущие исламские университеты мира',          descEn: "World's top Islamic universities" },
                   { code: 'QA', iso: 'qa', nameRu: 'Катар',             nameEn: 'Qatar',               descRu: 'Образование мирового класса на Ближнем Востоке', descEn: 'World-class education in the Middle East', closed: true },
                   { code: 'KW', iso: 'kw', nameRu: 'Кувейт',            nameEn: 'Kuwait',              descRu: 'Стипендии и бесплатное обучение',               descEn: 'Scholarships & free education programs', closed: true },
