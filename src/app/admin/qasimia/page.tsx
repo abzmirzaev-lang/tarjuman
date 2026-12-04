@@ -12,7 +12,7 @@ import {
 import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase/client'
 import { cn, getInitials } from '@/lib/utils'
-import { BACHELOR_PROGRAMS, MASTER_PROGRAMS } from '@/app/apply/alqasimia-form'
+import { BACHELOR_PROGRAMS, MASTER_PROGRAMS } from '@/lib/qasimiaPrograms'
 import type { AqStatus } from '@/lib/qasimiaAdmin'
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -460,7 +460,7 @@ export default function AdminQasimiaPage() {
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted mb-2">Контакты</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <Row icon={User} label="Имя (аккаунт)" value={selected.full_name} wide />
+                    <Row icon={User} label="Полное имя" value={selected.full_name} wide />
                     <Row icon={Mail} label="Gmail (из анкеты)" value={ex.email} />
                     <Row icon={Mail} label="Email аккаунта" value={selected.account_email} />
                     <Row icon={Phone} label="Номер телефона" value={ex.mobile || selected.phone} />

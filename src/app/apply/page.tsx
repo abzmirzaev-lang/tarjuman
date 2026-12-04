@@ -190,11 +190,8 @@ function ApplyContent() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) {
-        setUser(data.session.user)
-      } else {
-        router.push('/login?next=/apply')
-      }
+      // Sign-in is optional: open countries (UAE anketa, Saudi /apply-saudi) accept guests
+      if (data.session) setUser(data.session.user)
     })
   }, [router])
 
