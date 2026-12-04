@@ -82,15 +82,23 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. Уведомить администратора
+    const ex = (app as any).extra_data ?? {}
+    const isAq = app.country === 'AE' && ex.university === 'Al Qasimia University'
+    const aqLines = isAq
+      ? `Gmail: ${ex.email || '—'}\n` +
+        `Уровень: ${ex.degree_type === 'master' ? 'Магистратура' : 'Бакалавриат'}\n` +
+        `Факультеты: ${(ex.programs ?? []).join(', ') || '—'}\n`
+      : ''
     await sendTelegram(
       `📋 Новая заявка!\n\n` +
       `Имя: ${app.full_name}\n` +
       `Телефон: ${app.phone || '—'}\n` +
       `Telegram: ${app.telegram ? `@${app.telegram.replace('@', '')}` : '—'}\n` +
-      `Страна: ${countryLabel}\n` +
+      `Страна: ${countryLabel}${isAq ? ' — Al Qasimia' : ''}\n` +
+      aqLines +
       `Тариф: ${pkgLabel}\n` +
       `ID: ${app.id.slice(0, 8)}\n\n` +
-      `https://tarjumanedu.com/admin`,
+      `https://tarjumanedu.com/admin${app.country === 'AE' ? '/qasimia' : ''}`,
       undefined,
       process.env.TELEGRAM_ADMIN_CHAT_ID
     ).catch(console.error)
