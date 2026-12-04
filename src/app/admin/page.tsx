@@ -16,6 +16,16 @@ import type { ApplicationRow, UserRow, PaymentRow, MessageRow, DocumentRow, Appl
 import { formatDate, formatCurrency, cn, getInitials } from '@/lib/utils'
 import { toast } from 'sonner'
 
+// Admin API routes check the caller's Supabase session (see src/lib/adminAuth.ts).
+async function adminHeaders(): Promise<Record<string, string>> {
+  const { data } = await supabase.auth.getSession()
+  const token = data.session?.access_token
+  return {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  }
+}
+
 // ── Constants ──────────────────────────────────────────────────────────────────
 
 type AdminTab = 'dashboard' | 'applications' | 'users' | 'payments'
@@ -174,7 +184,7 @@ export default function AdminPage() {
     setStartingProcessing(true)
     try {
       const res = await fetch('/api/admin/start-processing', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: await adminHeaders(),
         body: JSON.stringify({ applicationId: selected.id }),
       })
       if (!res.ok) throw new Error()
@@ -203,7 +213,7 @@ export default function AdminPage() {
         if (doc) newDocs.push(doc as DocumentRow)
       }
       const res = await fetch('/api/admin/complete-processing', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: await adminHeaders(),
         body: JSON.stringify({ applicationId: selected.id, studysaudiLogin: studysaudiLogin.trim(), studysaudiPassword: studysaudiPassword.trim() }),
       })
       if (!res.ok) throw new Error('Ошибка завершения')
@@ -307,13 +317,9 @@ export default function AdminPage() {
           </div>
         </div>
       `
-      const { data: sessData } = await supabase.auth.getSession()
       const res = await fetch('/api/admin/broadcast', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-admin-key': process.env.NEXT_PUBLIC_ADMIN_KEY ?? '',
-        },
+        headers: await adminHeaders(),
         body: JSON.stringify({ subject: broadcastSubject, html: fullHtml }),
       })
       const result = await res.json()
