@@ -507,46 +507,57 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
           >
             <div className="h-1 w-full bg-gradient-to-r from-[#1B4332] to-[#2F6B53] shrink-0" />
             <div className="p-6 sm:p-7 overflow-y-auto">
-              <h2 className="text-xl font-bold text-ink mb-1">
-                {t('Публичная оферта', 'Ommaviy oferta', 'Public offer')}
+              <h2 className="text-xl font-bold text-ink mb-3">
+                {t('ПУБЛИЧНАЯ ОФЕРТА', 'OMMAVIY OFERTA', 'PUBLIC OFFER')}
               </h2>
-              <p className="text-xs text-muted mb-5">
+              <p className="text-sm text-ink leading-relaxed mb-4">
                 {t(
-                  'Перед отправкой заявки ознакомьтесь с условиями и подтвердите согласие',
-                  'Arizani yuborishdan oldin shartlar bilan tanishing va roziligingizni tasdiqlang',
-                  'Please review the terms and confirm your agreement before submitting'
+                  'Отправляя заявку и производя оплату услуг TARJUMAN EDU, вы подтверждаете, что ознакомились с условиями и полностью принимаете их:',
+                  'Ariza yuborib va TARJUMAN EDU xizmatlari uchun to\'lov qilib, siz shartlar bilan tanishganingizni va ularni to\'liq qabul qilishingizni tasdiqlaysiz:',
+                  'By submitting an application and paying for TARJUMAN EDU services, you confirm that you have read the terms and fully accept them:'
                 )}
               </p>
               <ol className="space-y-3 text-sm text-ink leading-relaxed list-decimal list-outside pl-5">
-                <li>
-                  {t(
-                    'Мы не гарантируем поступление в университет. Решение о принятии или отказе принимает только университет. Мы гарантируем со своей стороны выполнение оплаченной работы: перевод документов и подачу заявления в университет.',
-                    'Biz universitetga qabul qilinishingizni kafolatlamaymiz. Qabul qilish yoki rad etish haqidagi qarorni faqat universitet qabul qiladi. Biz o\'z tomonimizdan to\'langan ishning bajarilishini kafolatlaymiz: hujjatlarni tarjima qilish va universitetga ariza topshirish.',
-                    'We do not guarantee admission to the university. The decision to accept or reject an applicant is made solely by the university. On our part, we guarantee completion of the paid work: document translation and submission of the application to the university.'
-                  )}
-                </li>
-                <li>
-                  {t(
-                    'Ответ от университета обычно приходит в течение 1–5 месяцев после оплаты и подачи заявления. Срок может зависеть от университета.',
-                    'Universitetdan javob odatda to\'lov va ariza topshirilgandan so\'ng 1–5 oy ichida keladi. Muddat universitetga qarab farq qilishi mumkin.',
-                    'A response from the university usually arrives within 1–5 months after payment and submission. The timeframe may vary by university.'
-                  )}
-                </li>
-                <li>
-                  {t(
-                    'Если после оплаты вы передумали подавать документы, возврат денежных средств не производится.',
-                    'Agar to\'lovdan so\'ng hujjat topshirishdan voz kechsangiz, pul qaytarilmaydi.',
-                    'If you change your mind about submitting your documents after payment, no refund will be issued.'
-                  )}
-                </li>
-                <li>
-                  {t(
-                    'Оплачивая услугу, вы подтверждаете, что ознакомились и согласны с данными условиями.',
-                    'Xizmat uchun to\'lov qilish orqali siz ushbu shartlar bilan tanishganingizni va rozi ekanligingizni tasdiqlaysiz.',
-                    'By paying for the service, you confirm that you have read and agree to these terms.'
-                  )}
-                </li>
+                {[
+                  [
+                    t('Отсутствие возврата средств.', 'Pul qaytarilmaydi.', 'No refunds.'),
+                    t(
+                      'После оплаты и начала оказания услуги денежные средства возврату не подлежат.',
+                      'To\'lov qilingandan va xizmat ko\'rsatish boshlangandan so\'ng pul qaytarilmaydi.',
+                      'Once payment is made and the service has started, the funds are non-refundable.'
+                    ),
+                  ],
+                  [
+                    t('Отсутствие гарантии поступления.', 'Qabul kafolatlanmaydi.', 'No guarantee of admission.'),
+                    t(
+                      'TARJUMAN EDU не гарантирует зачисление в университет. Решение о приёме или отказе принимает исключительно университет.',
+                      'TARJUMAN EDU universitetga qabul qilinishni kafolatlamaydi. Qabul qilish yoki rad etish to\'g\'risidagi qarorni faqat universitet qabul qiladi.',
+                      'TARJUMAN EDU does not guarantee enrollment at the university. The decision to admit or reject is made solely by the university.'
+                    ),
+                  ],
+                  [
+                    t('Срок подачи заявки.', 'Ariza topshirish muddati.', 'Application submission date.'),
+                    t(
+                      'Ваша заявка будет подана после официального открытия приёма документов университетом. Предполагаемая дата открытия — 17 января 2027 года (ориентировочно). Дата может измениться по решению университета.',
+                      'Arizangiz universitet hujjat qabulini rasman ochganidan so\'ng topshiriladi. Taxminiy ochilish sanasi — 2027-yil 17-yanvar (taxminan). Sana universitet qaroriga ko\'ra o\'zgarishi mumkin.',
+                      'Your application will be submitted after the university officially opens admissions. The expected opening date is January 17, 2027 (approximate). The date may change at the university\'s discretion.'
+                    ),
+                  ],
+                  [
+                    t('Согласие с условиями.', 'Shartlarga rozilik.', 'Acceptance of terms.'),
+                    t(
+                      'Отправка заявки и оплата услуг означают ваше согласие со всеми перечисленными условиями.',
+                      'Ariza yuborish va xizmatlar uchun to\'lov qilish yuqoridagi barcha shartlarga roziligingizni bildiradi.',
+                      'Submitting an application and paying for the services constitute your agreement to all of the above terms.'
+                    ),
+                  ],
+                ].map(([title, text], i) => (
+                  <li key={i}><span className="font-semibold">{title}</span> {text}</li>
+                ))}
               </ol>
+              <p className="text-sm text-ink font-medium mt-5">
+                {t('Благодарим за доверие к TARJUMAN EDU!', 'TARJUMAN EDU\'ga bildirgan ishonchingiz uchun rahmat!', 'Thank you for trusting TARJUMAN EDU!')}
+              </p>
             </div>
             <div className="p-5 sm:p-6 border-t border-[#ECE6D6] flex flex-col-reverse sm:flex-row gap-3 shrink-0">
               <button type="button" onClick={() => setShowOffer(false)} disabled={loading}
