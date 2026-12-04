@@ -1,6 +1,11 @@
-const TOKEN = '8795066758:AAHOry2y60EDr5Szs0OQLmOKINxckuq30PU'
-const CHAT_ID = 7516226655
+// Usage: TELEGRAM_BOT_TOKEN=... node send-to-client.mjs <chat_id>
+const TOKEN = process.env.TELEGRAM_BOT_TOKEN
+const CHAT_ID = process.argv[2] || process.env.TELEGRAM_CLIENT_CHAT_ID
 
+if (!TOKEN || !CHAT_ID) {
+  console.error('Set TELEGRAM_BOT_TOKEN and pass the client chat id: node send-to-client.mjs <chat_id>')
+  process.exit(1)
+}
 const res = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
