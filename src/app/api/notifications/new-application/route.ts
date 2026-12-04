@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
     // Fetch application + user
     const { data: app } = await supabase
       .from('applications')
-      .select('id, full_name, phone, telegram, country, service_package, user_id, created_at')
+      .select('id, full_name, phone, telegram, country, service_package, user_id, created_at, extra_data')
       .eq('id', applicationId)
       .single()
 
@@ -58,6 +58,12 @@ export async function POST(req: NextRequest) {
       .eq('id', app.user_id)
       .single()
 
+    // Al Qasimia anketa stores its own price (Standard $79 / VIP $99)
+    const extraPrice = (app as any).extra_data?.package_price_usd
+    const pkgLabel = extraPrice
+      ? `${app.service_package === 'VIP' ? 'VIP' : 'Standard'} — $${extraPrice}`
+      : (PKG_LABEL[app.service_package] || app.service_package)
+
     const countryLabel = app.country === 'SA' ? '🇸🇦 Саудовская Аравия' : '🇦🇪 ОАЭ'
 
     // 1. Уведомить клиента
@@ -66,7 +72,7 @@ export async function POST(req: NextRequest) {
         `✅ Заявка принята!\n\n` +
         `Здравствуйте, ${app.full_name}!\n\n` +
         `Ваша заявка на поступление успешно отправлена.\n\n` +
-        `Тариф: ${PKG_LABEL[app.service_package] || app.service_package}\n` +
+        `Тариф: ${pkgLabel}\n` +
         `Направление: ${countryLabel}\n\n` +
         `Наш менеджер свяжется с вами в течение 24 часов.\n\n` +
         `Отслеживать статус: https://tarjumanedu.com/dashboard`,
@@ -82,7 +88,7 @@ export async function POST(req: NextRequest) {
       `Телефон: ${app.phone || '—'}\n` +
       `Telegram: ${app.telegram ? `@${app.telegram.replace('@', '')}` : '—'}\n` +
       `Страна: ${countryLabel}\n` +
-      `Тариф: ${PKG_LABEL[app.service_package] || app.service_package}\n` +
+      `Тариф: ${pkgLabel}\n` +
       `ID: ${app.id.slice(0, 8)}\n\n` +
       `https://tarjumanedu.com/admin`,
       undefined,
