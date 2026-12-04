@@ -1,13 +1,13 @@
 'use client'
-import { useState, useCallback } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import {
-  CheckCircle2, X, ChevronRight, ChevronLeft, Send, Zap, GraduationCap
+  CheckCircle2, ChevronLeft, Send, GraduationCap
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase/client'
-import { PACKAGES } from '@/types'
-import type { AppLanguage, ServicePackage } from '@/types'
+import type { AppLanguage } from '@/types'
+import { SAUDI_PACKAGES, SAUDI_FEATURES } from '@/lib/saudiPackages'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 
@@ -18,6 +18,8 @@ const LANGUAGE_OPTIONS = [
   { key: 'russian',  ru: 'Русский',     uz: 'Rus tili',     en: 'Russian' },
   { key: 'uzbek',    ru: 'Узбекский',   uz: 'O\'zbek tili', en: 'Uzbek' },
   { key: 'english',  ru: 'Английский',  uz: 'Ingliz tili',  en: 'English' },
+  { key: 'kazakh',   ru: 'Казахский',   uz: 'Qozoq tili',   en: 'Kazakh' },
+  { key: 'tajik',    ru: 'Таджикский',  uz: 'Tojik tili',   en: 'Tajik' },
   { key: 'turkish',  ru: 'Турецкий',    uz: 'Turk tili',    en: 'Turkish' },
   { key: 'french',   ru: 'Французский', uz: 'Fransuz tili', en: 'French' },
   { key: 'german',   ru: 'Немецкий',    uz: 'Nemis tili',   en: 'German' },
@@ -52,7 +54,6 @@ const MASTER_PROGRAMS: Program[] = [
 // ── Styles ────────────────────────────────────────────────────────────────────
 
 const INPUT = "w-full h-12 px-4 text-base border border-gray-200 rounded-xl focus:outline-none focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/10 transition-all bg-white"
-const DATE_INPUT = "w-full h-12 px-4 text-base border border-gray-200 rounded-xl focus:outline-none focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/10 transition-all bg-white [color-scheme:light]"
 const SELECT = "w-full h-12 px-4 text-base border border-gray-200 rounded-xl focus:outline-none focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/10 transition-all bg-white appearance-none"
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -65,17 +66,6 @@ function Field({ label, required, children }: { label: string; required?: boolea
       </label>
       {children}
     </div>
-  )
-}
-
-function YesNo({ value, onChange, lang }: { value: string; onChange: (v: string) => void; lang: string }) {
-  const ru = lang === 'ru'; const uz = lang === 'uz'
-  return (
-    <select value={value} onChange={e => onChange(e.target.value)} className={SELECT}>
-      <option value="">{ru ? 'Выберите...' : uz ? 'Tanlang...' : 'Select...'}</option>
-      <option value="yes">{ru ? 'Да' : uz ? 'Ha' : 'Yes'}</option>
-      <option value="no">{ru ? 'Нет' : uz ? 'Yo\'q' : 'No'}</option>
-    </select>
   )
 }
 
@@ -102,14 +92,20 @@ interface AlQasimiaFormProps {
   onBack: () => void
 }
 
+const PROGRAMS_TO_PICK = 2
+
+// Same Standard ($79) / VIP ($99) packages as the Saudi anketa
+type AqPackageId = 'STANDARD' | 'VIP'
+const AQ_PACKAGE_IDS: AqPackageId[] = ['STANDARD', 'VIP']
+
 export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormProps) {
   const router = useRouter()
-  const [step, setStep] = useState(1)
   const [loading, setLoading] = useState(false)
   const [appId, setAppId] = useState<string | null>(null)
   const [successModal, setSuccessModal] = useState(false)
-  const [pkg, setPkg] = useState<ServicePackage>('STANDARD')
   const [selectedPrograms, setSelectedPrograms] = useState<string[]>([])
+  const [pkg, setPkg] = useState<AqPackageId | ''>('')
+  const [showOffer, setShowOffer] = useState(false)
 
   const ru = lang === 'ru'
   const uz = lang === 'uz'
@@ -117,54 +113,33 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
     ru ? ruText : uz ? uzText : enText
 
   const [form, setForm] = useState({
-    full_name: '',
-    date_of_birth: '',
-    gender: '',
-    religion: '',
-    madhab: '',
-    lived_in_uae: '',
-    has_disability: '',
-    covid_vaccinated: '',
     email: '',
-    whatsapp: '',
-    home_phone: '',
+    phone: '',
+    extra_phone: '',
     social_media: '',
     nearest_airport: '',
     father_name: '',
     father_phone: '',
     mother_name: '',
     mother_phone: '',
-    school_type: '',
     school_name: '',
-    gpa: '',
     school_language: '',
+    gpa: '',
     known_languages: '',
-    arabic_years: '',
-    arabic_institute: '',
   })
 
   const setF = (k: keyof typeof form, v: string) => setForm(f => ({ ...f, [k]: v }))
 
-  const TOTAL = 3
-  const STEP_NAMES = ru
-    ? ['Анкета', 'Программа', 'Оплата']
-    : uz
-    ? ['Anketa', 'Dastur', 'To\'lov']
-    : ['Questionnaire', 'Program', 'Payment']
-
   const programs = degreeType === 'bachelor' ? BACHELOR_PROGRAMS : MASTER_PROGRAMS
 
-  // ── Validators ──────────────────────────────────────────────────────────────
+  // ── Validation ──────────────────────────────────────────────────────────────
 
-  const validateStep1 = () => {
+  const validate = () => {
     const required: string[] = [
-      form.full_name, form.date_of_birth, form.gender, form.religion,
-      form.lived_in_uae, form.has_disability, form.covid_vaccinated,
-      form.email, form.whatsapp, form.home_phone, form.nearest_airport,
+      form.email, form.phone, form.nearest_airport,
       form.father_name, form.father_phone,
       form.mother_name, form.mother_phone,
-      form.school_type, form.school_name, form.gpa,
-      form.school_language, form.known_languages, form.arabic_years,
+      form.school_name, form.school_language, form.gpa, form.known_languages,
     ]
     if (required.some(v => !v.trim())) {
       toast.error(t(
@@ -174,33 +149,19 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
       ))
       return false
     }
-    if (!form.email.toLowerCase().includes('@gmail.com')) {
+    if (!form.email.toLowerCase().trim().endsWith('@gmail.com')) {
       toast.error(t('Укажите Gmail адрес (@gmail.com)', 'Gmail manzil kiriting (@gmail.com)', 'Please enter a Gmail address (@gmail.com)'))
       return false
     }
-    return true
-  }
-
-  const validateStep2 = () => {
-    if (degreeType === 'master') {
-      if (selectedPrograms.length < 1) {
-        toast.error(t('Выберите специальность', 'Yo\'nalish tanlang', 'Select a program'))
-        return false
-      }
-    } else {
-      if (selectedPrograms.length < 3) {
-        toast.error(t('Выберите 3 специальности', 'Kamida 3 ta yo\'nalish tanlang', 'Select 3 programs'))
-        return false
-      }
+    if (selectedPrograms.length !== PROGRAMS_TO_PICK) {
+      toast.error(t('Выберите 2 факультета', '2 ta fakultet tanlang', 'Select 2 faculties'))
+      return false
+    }
+    if (!pkg) {
+      toast.error(t('Выберите пакет услуг', 'Xizmat paketini tanlang', 'Choose a service package'))
+      return false
     }
     return true
-  }
-
-  const handleNext = () => {
-    if (step === 1 && !validateStep1()) return
-    if (step === 2 && !validateStep2()) return
-    setStep(s => s + 1)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const progLabel = (prog: Program) => ru ? prog.ru : uz ? prog.uz : prog.ar
@@ -208,49 +169,51 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
 
   const toggleProgram = (prog: Program) => {
     const key = progKey(prog)
-    if (degreeType === 'master') {
-      setSelectedPrograms(selectedPrograms.includes(key) ? [] : [key])
-    } else {
-      if (selectedPrograms.includes(key)) {
-        setSelectedPrograms(p => p.filter(x => x !== key))
-      } else {
-        if (selectedPrograms.length >= 3) {
-          toast.error(t('Максимум 3 специальности', 'Maksimal 3 ta yo\'nalish', 'Maximum 3 programs'))
-          return
-        }
-        setSelectedPrograms(p => [...p, key])
-      }
+    if (selectedPrograms.includes(key)) {
+      setSelectedPrograms(p => p.filter(x => x !== key))
+      return
     }
+    if (selectedPrograms.length >= PROGRAMS_TO_PICK) {
+      toast.error(t('Можно выбрать только 2 факультета', 'Faqat 2 ta fakultet tanlash mumkin', 'You can select only 2 faculties'))
+      return
+    }
+    setSelectedPrograms(p => [...p, key])
   }
 
   // ── Submit ──────────────────────────────────────────────────────────────────
 
+  // Validates the form and opens the public-offer modal; the application is
+  // only saved once the client clicks "I accept" there.
+  const handleSubmitClick = () => {
+    if (!validate()) return
+    setShowOffer(true)
+  }
+
   const handleSubmit = async () => {
-    if (!user) return
+    if (!user || loading || !pkg) return
+    if (!validate()) { setShowOffer(false); return }
     setLoading(true)
     try {
+      const meta = user.user_metadata ?? {}
+      const accountName: string = meta.full_name || meta.name || user.email || form.email
+
       const extraData = {
         university: 'Al Qasimia University',
         degree_type: degreeType,
         programs: selectedPrograms,
-        religion: form.religion,
-        madhab: form.madhab,
-        lived_in_uae: form.lived_in_uae,
-        has_disability: form.has_disability,
-        covid_vaccinated: form.covid_vaccinated,
-        whatsapp: form.whatsapp,
-        home_phone: form.home_phone,
+        package: pkg,
+        package_price_usd: SAUDI_PACKAGES[pkg].priceUSD,
+        email: form.email.trim(),
+        mobile: form.phone,
+        extra_phone: form.extra_phone,
         social_media: form.social_media,
         nearest_airport: form.nearest_airport,
         father: { name: form.father_name, phone: form.father_phone },
         mother: { name: form.mother_name, phone: form.mother_phone },
-        school_type: form.school_type,
         school_name: form.school_name,
-        gpa: form.gpa,
         school_language: form.school_language,
+        gpa: form.gpa,
         known_languages: form.known_languages,
-        arabic_years: form.arabic_years,
-        arabic_institute: form.arabic_institute,
       }
 
       const { data: app, error: appErr } = await supabase
@@ -260,13 +223,13 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
           country:            'AE',
           service_package:    pkg,
           status:             'REGISTERED',
-          full_name:          form.full_name,
+          full_name:          accountName,
           citizenship:        null,
-          date_of_birth:      form.date_of_birth || null,
-          phone:              form.whatsapp,
+          date_of_birth:      null,
+          phone:              form.phone,
           telegram:           null,
           education_level:    degreeType,
-          gender:             form.gender,
+          gender:             null,
           marital_status:     null,
           arabic_level:       null,
           english_level:      null,
@@ -285,12 +248,23 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
 
       if (appErr) throw appErr
       setAppId(app.id)
+
+      // Notify admin about new application
+      fetch('/api/notifications/new-application', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ applicationId: app.id }),
+      }).catch(() => {})
+
       setSuccessModal(true)
     } catch (err: any) {
       toast.error(err.message || 'Error')
       setLoading(false)
     }
   }
+
+  const phonePlaceholder = '+998901234567'
+  const latinHint = t('Латинскими буквами', 'Lotin harflarida', 'In Latin letters')
 
   // ── RENDER ──────────────────────────────────────────────────────────────────
 
@@ -308,489 +282,287 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
               <p className="text-sm font-bold text-ink leading-tight">Al Qasimia University</p>
             </div>
           </div>
-
-          {/* Steps — desktop */}
-          <div className="hidden md:flex items-center gap-0">
-            {STEP_NAMES.map((s, i) => {
-              const done    = i + 1 < step
-              const current = i + 1 === step
-              return (
-                <div key={i} className="flex items-center">
-                  <div className="flex flex-col items-center gap-1">
-                    <div className={cn(
-                      'w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all',
-                      done    ? 'bg-[#1B4332] text-white' :
-                      current ? 'bg-[#C9922A] text-white ring-4 ring-[#C9922A]/20' :
-                                'bg-gray-100 text-gray-400'
-                    )}>
-                      {done ? '✓' : i + 1}
-                    </div>
-                    <span className={cn(
-                      'text-[10px] font-medium whitespace-nowrap',
-                      current ? 'text-[#C9922A]' : done ? 'text-[#1B4332]' : 'text-gray-400'
-                    )}>{s}</span>
-                  </div>
-                  {i < TOTAL - 1 && (
-                    <div className={cn('w-8 h-0.5 mx-1 mb-4 rounded-full transition-all', done ? 'bg-[#1B4332]' : 'bg-gray-200')} />
-                  )}
-                </div>
-              )
-            })}
-          </div>
-
-          {/* Mobile */}
-          <div className="md:hidden flex items-center gap-2">
-            <span className="text-sm font-semibold text-ink">{step}/{TOTAL}</span>
-            <span className="text-sm text-muted">{STEP_NAMES[step - 1]}</span>
-          </div>
-        </div>
-
-        {/* Progress bar */}
-        <div className="h-0.5 bg-gray-100">
-          <motion.div
-            className="h-full bg-gradient-to-r from-[#1B4332] to-[#C9922A]"
-            animate={{ width: `${((step - 1) / (TOTAL - 1)) * 100}%` }}
-            transition={{ duration: 0.4 }}
-          />
+          <span className="text-xs font-semibold text-[#1B4332] bg-[#1B4332]/10 px-3 py-1 rounded-full">
+            {degreeType === 'bachelor' ? t('Бакалавриат', 'Bakalavr', 'Bachelor') : t('Магистратура', 'Magistratura', "Master's")}
+          </span>
         </div>
       </header>
 
       <div className="max-w-2xl mx-auto px-4 py-8 pb-32">
-        <AnimatePresence mode="wait">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
+          <div className="mb-6">
+            <h1 className="text-3xl font-bold text-ink">{t('Анкета', 'Anketa', 'Application form')}</h1>
+            <p className="text-muted mt-1 text-sm">{t('Заполните поля и выберите 2 факультета', 'Maydonlarni to\'ldiring va 2 ta fakultet tanlang', 'Fill in the fields and choose 2 faculties')}</p>
+          </div>
 
-          {/* ── STEP 1: Анкета ── */}
-          {step === 1 && (
-            <motion.div key="s1" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.25 }}>
-              <div className="mb-6">
-                <p className="text-xs font-semibold text-[#C9922A] uppercase tracking-widest mb-1">
-                  {t('Шаг 1 из 3', '1-qadam 3 tadan', 'Step 1 of 3')}
-                </p>
-                <h1 className="text-3xl font-bold text-ink">{t('Анкета', 'Anketa', 'Questionnaire')}</h1>
-                <p className="text-muted mt-1 text-sm">{t('Заполните все обязательные поля', 'Barcha maydonlarni to\'ldiring', 'Fill in all required fields')}</p>
-              </div>
+          {/* Контакты */}
+          <Card>
+            <SectionHeader title={t('Контакты', 'Aloqa', 'Contacts')} lang={lang} />
+            <div className="p-4 sm:p-6 space-y-4">
+              <Field label="Gmail" required>
+                <input type="email" value={form.email} onChange={e => setF('email', e.target.value)}
+                  placeholder="example@gmail.com" className={INPUT} />
+              </Field>
+              <Field label={t('Номер телефона', 'Telefon raqami', 'Phone number')} required>
+                <input type="tel" value={form.phone} onChange={e => setF('phone', e.target.value)}
+                  placeholder={phonePlaceholder} className={INPUT} />
+              </Field>
+              <Field label={t('Дополнительный номер', 'Qo\'shimcha raqam', 'Additional number')}>
+                <input type="tel" value={form.extra_phone} onChange={e => setF('extra_phone', e.target.value)}
+                  placeholder={phonePlaceholder} className={INPUT} />
+              </Field>
+              <Field label="Instagram / Facebook">
+                <input value={form.social_media} onChange={e => setF('social_media', e.target.value)}
+                  placeholder={t('@username или ссылка', '@username yoki havola', '@username or link')} className={INPUT} />
+              </Field>
+              <Field label={t('Ближайший аэропорт', 'Eng yaqin aeroport', 'Nearest airport')} required>
+                <input value={form.nearest_airport} onChange={e => setF('nearest_airport', e.target.value)}
+                  placeholder={t('Ташкент (TAS)', 'Toshkent (TAS)', 'Tashkent (TAS)')} className={INPUT} />
+              </Field>
+            </div>
+          </Card>
 
-              {/* Личные данные */}
-              <Card>
-                <SectionHeader title={t('Личные данные', 'Shaxsiy ma\'lumot', 'Personal data')} lang={lang} />
-                <div className="p-4 sm:p-6 space-y-4">
-                  <Field label={t('Полное имя', 'To\'liq ism', 'Full name')} required>
-                    <input value={form.full_name} onChange={e => setF('full_name', e.target.value)}
-                      placeholder={ru ? 'Иванов Иван Иванович' : uz ? 'Ivanov Ivan Ivanovich' : 'Full name'} className={INPUT} />
-                  </Field>
-                  <Field label={t('Дата рождения', 'Tug\'ilgan sana', 'Date of birth')} required>
-                    <input type="date" value={form.date_of_birth} onChange={e => setF('date_of_birth', e.target.value)} className={DATE_INPUT} />
-                  </Field>
-                  <Field label={t('Пол', 'Jinsi', 'Gender')} required>
-                    <select value={form.gender} onChange={e => setF('gender', e.target.value)} className={SELECT}>
-                      <option value="">{t('Выберите...', 'Tanlang...', 'Select...')}</option>
-                      <option value="male">{t('Мужчина', 'Erkak', 'Male')}</option>
-                      <option value="female">{t('Женщина', 'Ayol', 'Female')}</option>
-                    </select>
-                  </Field>
-                  <Field label={t('Религия', 'Dini', 'Religion')} required>
-                    <select value={form.religion} onChange={e => { setF('religion', e.target.value); if (e.target.value !== 'islam') setF('madhab', '') }} className={SELECT}>
-                      <option value="">{t('Выберите...', 'Tanlang...', 'Select...')}</option>
-                      <option value="islam">{t('Ислам', 'Islom', 'Islam')}</option>
-                      <option value="other">{t('Другое', 'Boshqa', 'Other')}</option>
-                    </select>
-                  </Field>
-                  {form.religion === 'islam' && (
-                    <Field label={t('Мазхаб', 'Mazhab', 'Madhab')}>
-                      <select value={form.madhab} onChange={e => setF('madhab', e.target.value)} className={SELECT}>
-                        <option value="">{t('Выберите...', 'Tanlang...', 'Select...')}</option>
-                        <option value="hanafi">{t('Ханафитский', 'Hanafiy', 'Hanafi')}</option>
-                        <option value="hanbali">{t('Ханбалитский', 'Hanbaliy', 'Hanbali')}</option>
-                        <option value="shafi">{t('Шафиитский', 'Shofiy', 'Shafi\'i')}</option>
-                        <option value="maliki">{t('Маликитский', 'Molikiy', 'Maliki')}</option>
-                      </select>
-                    </Field>
-                  )}
-                </div>
-              </Card>
+          {/* Родители */}
+          <Card>
+            <SectionHeader title={t('Родители', 'Ota-ona', 'Parents')} lang={lang} />
+            <div className="p-4 sm:p-6 space-y-4">
+              <Field label={t('Фамилия и имя отца (на английском)', 'Otasining familiyasi va ismi (inglizcha)', "Father's last and first name (in English)")} required>
+                <input value={form.father_name} onChange={e => setF('father_name', e.target.value)}
+                  placeholder="Karimov Akmal" className={INPUT} />
+                <p className="text-xs text-muted mt-1">{latinHint}</p>
+              </Field>
+              <Field label={t('Номер отца', 'Otasining raqami', "Father's phone")} required>
+                <input type="tel" value={form.father_phone} onChange={e => setF('father_phone', e.target.value)}
+                  placeholder={phonePlaceholder} className={INPUT} />
+              </Field>
+              <Field label={t('Фамилия и имя матери (на английском)', 'Onasining familiyasi va ismi (inglizcha)', "Mother's last and first name (in English)")} required>
+                <input value={form.mother_name} onChange={e => setF('mother_name', e.target.value)}
+                  placeholder="Karimova Dilnoza" className={INPUT} />
+                <p className="text-xs text-muted mt-1">{latinHint}</p>
+              </Field>
+              <Field label={t('Номер матери', 'Onasining raqami', "Mother's phone")} required>
+                <input type="tel" value={form.mother_phone} onChange={e => setF('mother_phone', e.target.value)}
+                  placeholder={phonePlaceholder} className={INPUT} />
+              </Field>
+            </div>
+          </Card>
 
-              {/* Дополнительные сведения */}
-              <Card>
-                <SectionHeader title={t('Дополнительные сведения', 'Qo\'shimcha ma\'lumotlar', 'Additional details')} lang={lang} />
-                <div className="p-4 sm:p-6 space-y-4">
-                  <Field label={t('Проживали ли в ОАЭ?', 'BAA da yashagansizmi?', 'Have you lived in UAE?')} required>
-                    <YesNo value={form.lived_in_uae} onChange={v => setF('lived_in_uae', v)} lang={lang} />
-                  </Field>
-                  <Field label={t('Есть ли инвалидность?', 'Nogironligingiz bormi?', 'Do you have a disability?')} required>
-                    <YesNo value={form.has_disability} onChange={v => setF('has_disability', v)} lang={lang} />
-                  </Field>
-                  <Field label={t('Получены ли 2 дозы вакцины COVID-19?', 'COVID-19 vaksinasining 2 dozasini oldingizmi?', 'Received 2 COVID-19 vaccine doses?')} required>
-                    <YesNo value={form.covid_vaccinated} onChange={v => setF('covid_vaccinated', v)} lang={lang} />
-                  </Field>
-                </div>
-              </Card>
+          {/* Образование */}
+          <Card>
+            <SectionHeader title={t('Образование', 'Ta\'lim', 'Education')} lang={lang} />
+            <div className="p-4 sm:p-6 space-y-4">
+              <Field label={t('Название школы, где учились', 'O\'qigan maktabingiz nomi', 'Name of your school')} required>
+                <input value={form.school_name} onChange={e => setF('school_name', e.target.value)} className={INPUT} />
+              </Field>
+              <Field label={t('Язык обучения', 'O\'qitish tili', 'Language of instruction')} required>
+                <select value={form.school_language} onChange={e => setF('school_language', e.target.value)} className={SELECT}>
+                  <option value="">{t('Выберите...', 'Tanlang...', 'Select...')}</option>
+                  {LANGUAGE_OPTIONS.map(opt => (
+                    <option key={opt.key} value={opt.en}>{ru ? opt.ru : uz ? opt.uz : opt.en}</option>
+                  ))}
+                </select>
+              </Field>
+              <Field label={t('Средний балл (GPA)', 'O\'rtacha ball (GPA)', 'GPA / average grade')} required>
+                <input value={form.gpa} onChange={e => setF('gpa', e.target.value)}
+                  placeholder="4.5 / 5.0" className={INPUT} />
+              </Field>
 
-              {/* Контакты */}
-              <Card>
-                <SectionHeader title={t('Контакты', 'Aloqa', 'Contacts')} lang={lang} />
-                <div className="p-4 sm:p-6 space-y-4">
-                  <Field label="Gmail" required>
-                    <input type="email" value={form.email} onChange={e => setF('email', e.target.value)}
-                      placeholder="example@gmail.com" className={INPUT} />
-                  </Field>
-                  <Field label="WhatsApp" required>
-                    <input type="tel" value={form.whatsapp} onChange={e => setF('whatsapp', e.target.value)}
-                      placeholder="+998901234567" className={INPUT} />
-                  </Field>
-                  <Field label={t('Домашний телефон', 'Uy telefoni', 'Home phone')} required>
-                    <input type="tel" value={form.home_phone} onChange={e => setF('home_phone', e.target.value)}
-                      placeholder="+998..." className={INPUT} />
-                  </Field>
-                  <Field label="Instagram / Facebook">
-                    <input value={form.social_media} onChange={e => setF('social_media', e.target.value)}
-                      placeholder={ru ? '@username или «Нет»' : uz ? '@username yoki «Yo\'q»' : '@username or "No"'} className={INPUT} />
-                  </Field>
-                  <Field label={t('Ближайший аэропорт', 'Eng yaqin aeroport', 'Nearest airport')} required>
-                    <input value={form.nearest_airport} onChange={e => setF('nearest_airport', e.target.value)}
-                      placeholder={ru ? 'Ташкент (TAS)' : uz ? 'Toshkent (TAS)' : 'Tashkent (TAS)'} className={INPUT} />
-                  </Field>
-                </div>
-              </Card>
-
-              {/* Данные отца */}
-              <Card>
-                <SectionHeader title={t('Данные отца', 'Otasi haqida', 'Father\'s data')} lang={lang} />
-                <div className="p-4 sm:p-6 space-y-4">
-                  <Field label={t('ФИО', 'To\'liq ism', 'Full name')} required>
-                    <input value={form.father_name} onChange={e => setF('father_name', e.target.value)} className={INPUT} />
-                  </Field>
-                  <Field label={t('Телефон', 'Telefon', 'Phone')} required>
-                    <input type="tel" value={form.father_phone} onChange={e => setF('father_phone', e.target.value)}
-                      placeholder="+998..." className={INPUT} />
-                  </Field>
-                </div>
-              </Card>
-
-              {/* Данные матери */}
-              <Card>
-                <SectionHeader title={t('Данные матери', 'Onasi haqida', 'Mother\'s data')} lang={lang} />
-                <div className="p-4 sm:p-6 space-y-4">
-                  <Field label={t('ФИО', 'To\'liq ism', 'Full name')} required>
-                    <input value={form.mother_name} onChange={e => setF('mother_name', e.target.value)} className={INPUT} />
-                  </Field>
-                  <Field label={t('Телефон', 'Telefon', 'Phone')} required>
-                    <input type="tel" value={form.mother_phone} onChange={e => setF('mother_phone', e.target.value)}
-                      placeholder="+998..." className={INPUT} />
-                  </Field>
-                </div>
-              </Card>
-
-              {/* Образование */}
-              <Card>
-                <SectionHeader title={t('Образование', 'Ta\'lim', 'Education')} lang={lang} />
-                <div className="p-4 sm:p-6 space-y-4">
-                  <Field label={t('Тип школы', 'Maktab turi', 'School type')} required>
-                    <select value={form.school_type} onChange={e => setF('school_type', e.target.value)} className={SELECT}>
-                      <option value="">{t('Выберите...', 'Tanlang...', 'Select...')}</option>
-                      <option value="public">{t('Государственная', 'Davlat', 'Public')}</option>
-                      <option value="private">{t('Частная', 'Xususiy', 'Private')}</option>
-                      <option value="semi_public">{t('Полугосударственная', 'Yarim davlat', 'Semi-public')}</option>
-                      <option value="other">{t('Другая', 'Boshqa', 'Other')}</option>
-                    </select>
-                  </Field>
-                  <Field label={t('Название школы', 'Maktab nomi', 'School name')} required>
-                    <input value={form.school_name} onChange={e => setF('school_name', e.target.value)} className={INPUT} />
-                  </Field>
-                  <Field label={t('Средний балл (GPA)', 'O\'rtacha ball (GPA)', 'GPA / average grade')} required>
-                    <input value={form.gpa} onChange={e => setF('gpa', e.target.value)}
-                      placeholder="4.5 / 5.0" className={INPUT} />
-                  </Field>
-                  <Field label={t('Язык обучения', 'O\'qitish tili', 'Language of instruction')} required>
-                    <select value={form.school_language} onChange={e => setF('school_language', e.target.value)} className={SELECT}>
-                      <option value="">{t('Выберите...', 'Tanlang...', 'Select...')}</option>
-                      {['Арабский','Русский','Узбекский','Казахский','Таджикский','Английский','Другой'].map(l => <option key={l} value={l}>{l}</option>)}
-                    </select>
-                  </Field>
-
-                  {/* Языки */}
-                  <div>
-                    <label className="block text-sm font-medium text-ink mb-1.5">
-                      {t('Какие языки знаете?', 'Qanday tillarni bilasiz?', 'Languages you know')}
-                      <span className="text-red-400 ml-1">*</span>
-                    </label>
-                    <div className="flex flex-wrap gap-2">
-                      {LANGUAGE_OPTIONS.map(opt => {
-                        const label = ru ? opt.ru : uz ? opt.uz : opt.en
-                        const selected = form.known_languages.split(',').map(s => s.trim()).filter(Boolean).includes(opt.key)
-                        return (
-                          <button
-                            key={opt.key}
-                            type="button"
-                            onClick={() => {
-                              const current = form.known_languages.split(',').map(s => s.trim()).filter(Boolean)
-                              const next = selected ? current.filter(k => k !== opt.key) : [...current, opt.key]
-                              setF('known_languages', next.join(', '))
-                            }}
-                            className={cn(
-                              'px-4 py-2 rounded-full text-sm font-medium border transition-all duration-200 select-none',
-                              selected
-                                ? 'bg-[#1B4332] text-white border-[#1B4332] shadow-sm'
-                                : 'bg-white text-gray-600 border-gray-200 hover:border-[#1B4332] hover:text-[#1B4332]'
-                            )}
-                          >
-                            {label}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-
-                  <Field label={t('Сколько лет изучали арабский?', 'Arab tilini necha yil o\'rgandingiz?', 'How many years studied Arabic?')} required>
-                    <input type="number" min="0" value={form.arabic_years} onChange={e => setF('arabic_years', e.target.value)}
-                      placeholder="0" className={INPUT} />
-                  </Field>
-                  <Field label={t('Где обучались арабскому?', 'Arab tilini qayerda o\'rgandingiz?', 'Where did you study Arabic?')}>
-                    <input value={form.arabic_institute} onChange={e => setF('arabic_institute', e.target.value)}
-                      placeholder={ru ? 'Название места (если есть)' : uz ? 'Joy nomi (mavjud bo\'lsa)' : 'Name of place (if any)'} className={INPUT} />
-                  </Field>
-                </div>
-              </Card>
-
-              {/* Nav */}
-              <div className="flex gap-3 mt-6">
-                <button onClick={onBack} className="flex items-center justify-center gap-1.5 px-4 py-3.5 bg-white border border-gray-200 text-ink text-sm font-medium rounded-xl hover:bg-gray-50 transition-all shrink-0">
-                  <ChevronLeft className="w-4 h-4" />
-                  <span className="hidden sm:inline">{ru ? 'Назад' : uz ? 'Orqaga' : 'Back'}</span>
-                </button>
-                <button onClick={handleNext} className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-[#1B4332] text-white text-sm font-semibold rounded-xl hover:bg-[#1B4332]/90 transition-all shadow-sm">
-                  {ru ? 'Далее' : uz ? 'Keyingi' : 'Next'} <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </motion.div>
-          )}
-
-          {/* ── STEP 2: Программа + Пакет ── */}
-          {step === 2 && (
-            <motion.div key="s2" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.25 }}>
-              <div className="mb-6">
-                <p className="text-xs font-semibold text-[#C9922A] uppercase tracking-widest mb-1">
-                  {t('Шаг 2 из 3', '2-qadam 3 tadan', 'Step 2 of 3')}
-                </p>
-                <h1 className="text-3xl font-bold text-ink">{t('Программа и пакет', 'Dastur va paket', 'Program & plan')}</h1>
-              </div>
-
-              {/* Programs */}
-              <Card>
-                <SectionHeader
-                  title={degreeType === 'bachelor'
-                    ? t('Выбор специальности (3)', 'Yo\'nalish tanlash (3)', 'Program selection (3)')
-                    : t('Выбор специальности (1)', 'Yo\'nalish tanlash (1)', 'Program selection (1)')}
-                  lang={lang}
-                />
-                <div className="px-4 py-3 bg-amber-50 border-b border-amber-100">
-                  <p className="text-xs text-amber-700">
-                    {degreeType === 'master'
-                      ? t('Выберите 1 специальность.', 'Bitta yo\'nalish tanlang.', 'Select 1 program.')
-                      : t('Выберите ровно 3 специальности. Университет оставляет за собой право определить специальность.', 'Aynan 3 ta yo\'nalish tanlang. Universitet yo\'nalishni mustaqil belgilash huquqini saqlaydi.', 'Select exactly 3 programs. The university may assign the final specialty.')
-                    }
-                  </p>
-                </div>
-                <div className="p-4 grid grid-cols-1 gap-2">
-                  {programs.map(prog => {
-                    const key = progKey(prog)
-                    const selected = selectedPrograms.includes(key)
-                    const label = progLabel(prog)
+              {/* Языки */}
+              <div>
+                <label className="block text-sm font-medium text-ink mb-1.5">
+                  {t('Какие языки знаете?', 'Qanday tillarni bilasiz?', 'Languages you know')}
+                  <span className="text-red-400 ml-1">*</span>
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {LANGUAGE_OPTIONS.map(opt => {
+                    const label = ru ? opt.ru : uz ? opt.uz : opt.en
+                    const selected = form.known_languages.split(',').map(s => s.trim()).filter(Boolean).includes(opt.key)
                     return (
-                      <button key={key} onClick={() => toggleProgram(prog)}
+                      <button
+                        key={opt.key}
+                        type="button"
+                        onClick={() => {
+                          const current = form.known_languages.split(',').map(s => s.trim()).filter(Boolean)
+                          const next = selected ? current.filter(k => k !== opt.key) : [...current, opt.key]
+                          setF('known_languages', next.join(', '))
+                        }}
                         className={cn(
-                          'flex items-center gap-3 p-4 rounded-xl border-2 transition-all w-full text-left',
-                          selected ? 'bg-[#1B4332]/5 border-[#1B4332]/30 text-[#1B4332]' : 'border-gray-100 hover:border-gray-200 hover:bg-gray-50 text-ink'
+                          'px-4 py-2 rounded-full text-sm font-medium border transition-all duration-200 select-none',
+                          selected
+                            ? 'bg-[#1B4332] text-white border-[#1B4332] shadow-sm'
+                            : 'bg-white text-gray-600 border-gray-200 hover:border-[#1B4332] hover:text-[#1B4332]'
                         )}
                       >
-                        <span className={cn(
-                          'w-5 h-5 border-2 flex items-center justify-center shrink-0 transition-all',
-                          degreeType === 'master' ? 'rounded-full' : 'rounded-md',
-                          selected ? 'bg-[#1B4332] border-[#1B4332]' : 'border-gray-300'
-                        )}>
-                          {selected && <CheckCircle2 className="w-3 h-3 text-white" />}
-                        </span>
-                        <div className="flex-1">
-                          <span className="text-base font-medium block">{label}</span>
-                          <span className="text-xs text-muted" dir="rtl">{prog.ar}</span>
-                        </div>
+                        {label}
                       </button>
                     )
                   })}
                 </div>
-                {selectedPrograms.length > 0 && (
-                  <div className="px-4 pb-4">
-                    <div className="bg-[#1B4332]/5 rounded-xl p-3 flex flex-wrap gap-2">
-                      {selectedPrograms.map((key, i) => {
-                        const allProgs = [...BACHELOR_PROGRAMS, ...MASTER_PROGRAMS]
-                        const found = allProgs.find(p => p.ar === key)
-                        const label = found ? progLabel(found) : key
-                        return (
-                          <span key={i} className="inline-flex items-center gap-1.5 text-xs bg-white border border-[#1B4332]/20 text-[#1B4332] px-2.5 py-1 rounded-lg font-medium">
-                            {label}
-                            <button onClick={() => setSelectedPrograms(prev => prev.filter(x => x !== key))} className="hover:text-red-500">
-                              <X className="w-3 h-3" />
-                            </button>
-                          </span>
-                        )
-                      })}
+              </div>
+            </div>
+          </Card>
+
+          {/* Факультеты */}
+          <Card>
+            <SectionHeader
+              title={t('Выберите 2 факультета', '2 ta fakultet tanlang', 'Choose 2 faculties')}
+              lang={lang}
+            />
+            <div className="px-4 py-3 bg-amber-50 border-b border-amber-100 flex items-center justify-between gap-3">
+              <p className="text-xs text-amber-700">
+                {t('Отметьте 2 факультета, на которые хотите подать.', 'Ariza topshirmoqchi bo\'lgan 2 ta fakultetni belgilang.', 'Mark the 2 faculties you want to apply to.')}
+              </p>
+              <span className="text-xs font-bold text-amber-700 shrink-0">{selectedPrograms.length}/{PROGRAMS_TO_PICK}</span>
+            </div>
+            <div className="p-4 grid grid-cols-1 gap-2">
+              {programs.map(prog => {
+                const key = progKey(prog)
+                const selected = selectedPrograms.includes(key)
+                return (
+                  <button key={key} type="button" onClick={() => toggleProgram(prog)}
+                    className={cn(
+                      'flex items-center gap-3 p-4 rounded-xl border-2 transition-all w-full text-left',
+                      selected ? 'bg-[#1B4332]/5 border-[#1B4332]/30 text-[#1B4332]' : 'border-gray-100 hover:border-gray-200 hover:bg-gray-50 text-ink'
+                    )}
+                  >
+                    <span className={cn(
+                      'w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-all',
+                      selected ? 'bg-[#1B4332] border-[#1B4332]' : 'border-gray-300'
+                    )}>
+                      {selected && <CheckCircle2 className="w-3 h-3 text-white" />}
+                    </span>
+                    <div className="flex-1">
+                      <span className="text-base font-medium block">{progLabel(prog)}</span>
+                      <span className="text-xs text-muted" dir="rtl">{prog.ar}</span>
                     </div>
-                  </div>
-                )}
-              </Card>
+                  </button>
+                )
+              })}
+            </div>
+          </Card>
 
-              {/* Packages */}
-              <div className="mb-3">
-                <p className="text-xs font-semibold text-muted uppercase tracking-wider mb-3 px-1">
-                  {t('Выберите пакет', 'Paket tanlang', 'Choose a plan')}
-                </p>
-                <div className="space-y-3">
-                  {(['SUBMISSION', 'STANDARD', 'VIP'] as ServicePackage[]).map(k => {
-                    const p = PACKAGES[k]
-                    const isSelected = pkg === k
-                    return (
-                      <button key={k} onClick={() => setPkg(k)}
-                        className={cn(
-                          'w-full text-left rounded-2xl border-2 p-5 transition-all shadow-sm',
-                          isSelected ? 'border-[#1B4332] bg-[#1B4332]/5 shadow-md' : 'border-gray-100 bg-white hover:border-gray-200 hover:shadow-md'
-                        )}>
-                        <div className="flex items-center justify-between mb-4">
-                          <div className="flex items-center gap-3">
-                            <div className={cn('w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all',
-                              isSelected ? 'border-[#1B4332] bg-[#1B4332]' : 'border-gray-300'
-                            )}>
-                              {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
-                            </div>
-                            <div>
-                              <p className="font-bold text-ink text-base">{ru ? p.name_ru : p.name_en}</p>
-                              {k === 'STANDARD' && <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">{t('Популярный', 'Mashhur', 'Popular')}</span>}
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <p className="text-2xl font-bold text-ink">${p.priceUSD}</p>
-                            <p className="text-xs text-muted">{t('разово', 'bir martalik', 'one-time')}</p>
-                          </div>
+          {/* Пакет услуг */}
+          <Card>
+            <SectionHeader title={t('Выберите пакет услуг', 'Xizmat paketini tanlang', 'Choose a service package')} lang={lang} />
+            <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {AQ_PACKAGE_IDS.map(id => {
+                const p = SAUDI_PACKAGES[id]
+                const isSelected = pkg === id
+                return (
+                  <button key={id} type="button" onClick={() => setPkg(id)}
+                    className={cn(
+                      'text-left rounded-2xl border-2 p-4 transition-all',
+                      isSelected ? 'border-[#1B4332] bg-[#1B4332]/5 shadow-md' : 'border-gray-100 bg-white hover:border-gray-200'
+                    )}>
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <span className={cn('w-4 h-4 rounded-full border-2 flex items-center justify-center',
+                          isSelected ? 'border-[#1B4332] bg-[#1B4332]' : 'border-gray-300')}>
+                          {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                        </span>
+                        <span className="font-bold text-ink">{ru ? p.name_ru : uz ? p.name_uz : p.name_en}</span>
+                      </div>
+                      <span className="text-2xl font-bold text-ink">${p.priceUSD}</span>
+                    </div>
+                    <p className="text-xs text-muted mb-3">{ru ? p.tagline_ru : uz ? p.tagline_uz : p.tagline_en}</p>
+                    <div className="space-y-1.5">
+                      {SAUDI_FEATURES.filter(f => p.features[f.key]).map(f => (
+                        <div key={f.key} className="flex items-center gap-2 text-xs text-ink">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#1B4332] shrink-0" />
+                          {ru ? f.label_ru : uz ? f.label_uz : f.label_en}
                         </div>
-                        <div className="grid sm:grid-cols-2 gap-2">
-                          {(ru || uz ? p.features_ru : p.features_en).map((f, fi) => (
-                            <div key={fi} className="flex items-center gap-2 text-sm text-muted">
-                              <div className={cn('w-4 h-4 rounded-full flex items-center justify-center shrink-0', isSelected ? 'bg-[#1B4332]/10' : 'bg-gray-100')}>
-                                <CheckCircle2 className={cn('w-2.5 h-2.5', isSelected ? 'text-[#1B4332]' : 'text-gray-400')} />
-                              </div>
-                              {f}
-                            </div>
-                          ))}
-                        </div>
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
+                      ))}
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+          </Card>
 
-              {/* Nav */}
-              <div className="flex gap-3 mt-6">
-                <button onClick={() => { setStep(1); window.scrollTo({ top: 0, behavior: 'smooth' }) }} className="flex items-center justify-center gap-1.5 px-4 py-3.5 bg-white border border-gray-200 text-ink text-sm font-medium rounded-xl hover:bg-gray-50 transition-all shrink-0">
-                  <ChevronLeft className="w-4 h-4" />
-                  <span className="hidden sm:inline">{ru ? 'Назад' : uz ? 'Orqaga' : 'Back'}</span>
-                </button>
-                <button onClick={handleNext} className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-[#1B4332] text-white text-sm font-semibold rounded-xl hover:bg-[#1B4332]/90 transition-all shadow-sm">
-                  {ru ? 'Далее' : uz ? 'Keyingi' : 'Next'} <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </motion.div>
-          )}
-
-          {/* ── STEP 3: Оплата ── */}
-          {step === 3 && (
-            <motion.div key="s3" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.25 }}>
-              <div className="mb-6">
-                <p className="text-xs font-semibold text-[#C9922A] uppercase tracking-widest mb-1">
-                  {t('Шаг 3 из 3', '3-qadam 3 tadan', 'Step 3 of 3')}
-                </p>
-                <h1 className="text-3xl font-bold text-ink">{t('Оплата', 'To\'lov', 'Payment')}</h1>
-              </div>
-
-              {/* Summary */}
-              <div className="space-y-3 mb-6">
-                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-                  <div className="px-5 py-3.5 border-b border-gray-50 flex items-center justify-between">
-                    <p className="text-xs font-semibold text-muted uppercase tracking-wider">{t('Данные', 'Ma\'lumotlar', 'Summary')}</p>
-                    <button onClick={() => setStep(1)} className="text-xs text-[#1B4332] font-medium hover:underline">{t('Изменить', 'O\'zgartirish', 'Edit')}</button>
-                  </div>
-                  <div className="px-5 py-4 grid grid-cols-2 gap-y-2.5 text-sm">
-                    <span className="text-muted">{t('Имя', 'Ism', 'Name')}</span>
-                    <span className="text-ink font-medium">{form.full_name}</span>
-                    <span className="text-muted">{t('WhatsApp', 'WhatsApp', 'WhatsApp')}</span>
-                    <span className="text-ink">{form.whatsapp}</span>
-                    <span className="text-muted">{t('Пол', 'Jinsi', 'Gender')}</span>
-                    <span className="text-ink">{form.gender === 'male' ? t('Мужчина', 'Erkak', 'Male') : form.gender === 'female' ? t('Женщина', 'Ayol', 'Female') : form.gender}</span>
-                    <span className="text-muted">{t('Религия', 'Dini', 'Religion')}</span>
-                    <span className="text-ink">{form.religion}{form.madhab ? ` (${form.madhab})` : ''}</span>
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-                  <div className="px-5 py-3.5 border-b border-gray-50 flex items-center justify-between">
-                    <p className="text-xs font-semibold text-muted uppercase tracking-wider">{t('Специальности', 'Yo\'nalishlar', 'Programs')}</p>
-                    <button onClick={() => setStep(2)} className="text-xs text-[#1B4332] font-medium hover:underline">{t('Изменить', 'O\'zgartirish', 'Edit')}</button>
-                  </div>
-                  <div className="px-5 py-4 flex flex-wrap gap-2">
-                    {selectedPrograms.map((key, i) => {
-                      const allProgs = [...BACHELOR_PROGRAMS, ...MASTER_PROGRAMS]
-                      const found = allProgs.find(p => p.ar === key)
-                      const label = found ? progLabel(found) : key
-                      return (
-                        <span key={i} className="text-xs bg-[#1B4332]/5 border border-[#1B4332]/20 text-[#1B4332] px-3 py-1.5 rounded-lg font-medium">{label}</span>
-                      )
-                    })}
-                  </div>
-                </div>
-
-                <div className="bg-[#1B4332] rounded-2xl p-5 flex items-center justify-between">
-                  <div>
-                    <p className="text-white/60 text-xs mb-0.5">{t('Выбранный пакет', 'Tanlangan paket', 'Selected plan')}</p>
-                    <p className="text-white font-bold text-lg">{ru || uz ? PACKAGES[pkg].name_ru : PACKAGES[pkg].name_en}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-3xl font-bold text-white">${PACKAGES[pkg].priceUSD}</p>
-                    <button onClick={() => setStep(2)} className="text-white/60 text-xs hover:text-white transition-colors">{t('Изменить', 'O\'zgartirish', 'Change')}</button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex justify-start mb-5">
-                <button onClick={() => { setStep(2); window.scrollTo({ top: 0, behavior: 'smooth' }) }} className="flex items-center gap-2 px-5 py-3 bg-white border border-gray-200 text-ink text-sm font-medium rounded-xl hover:bg-gray-50 transition-all">
-                  <ChevronLeft className="w-4 h-4" /> {ru ? 'Назад' : uz ? 'Orqaga' : 'Back'}
-                </button>
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-3">
-                <button disabled className="relative flex flex-col items-center gap-3 p-6 rounded-2xl border-2 border-dashed border-gray-200 bg-white opacity-50 cursor-not-allowed">
-                  <div className="w-12 h-12 bg-gray-100 rounded-2xl flex items-center justify-center">
-                    <Zap className="w-6 h-6 text-gray-400" />
-                  </div>
-                  <div className="text-center">
-                    <p className="font-semibold text-ink text-sm">{t('Оплатить картой', 'Karta bilan to\'lash', 'Pay by Card')}</p>
-                    <p className="text-xs text-muted mt-0.5">Visa / Mastercard</p>
-                  </div>
-                  <span className="absolute top-3 right-3 text-[10px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-bold">{t('Скоро', 'Tez kunda', 'Soon')}</span>
-                </button>
-
-                <button onClick={handleSubmit} disabled={loading}
-                  className="flex flex-col items-center gap-3 p-6 rounded-2xl border-2 border-[#1B4332] bg-[#1B4332]/5 hover:bg-[#1B4332]/10 transition-all cursor-pointer shadow-sm">
-                  <div className="w-12 h-12 bg-[#1B4332] rounded-2xl flex items-center justify-center">
-                    <Send className="w-6 h-6 text-white" />
-                  </div>
-                  <div className="text-center">
-                    <p className="font-bold text-[#1B4332] text-sm">{t('Оплата через перевод', "O'tkazma orqali to'lash", 'Pay via Transfer')}</p>
-                    <p className="text-xs text-muted mt-0.5">{t('Менеджер свяжется с вами', "Menejer siz bilan bog'lanadi", 'Manager will contact you')}</p>
-                  </div>
-                  {loading && <div className="w-5 h-5 border-2 border-[#1B4332] border-t-transparent rounded-full animate-spin" />}
-                </button>
-              </div>
-            </motion.div>
-          )}
-
-        </AnimatePresence>
+          {/* Nav */}
+          <div className="flex gap-3 mt-6">
+            <button type="button" onClick={onBack} className="flex items-center justify-center gap-1.5 px-4 py-3.5 bg-white border border-gray-200 text-ink text-sm font-medium rounded-xl hover:bg-gray-50 transition-all shrink-0">
+              <ChevronLeft className="w-4 h-4" />
+              <span className="hidden sm:inline">{t('Назад', 'Orqaga', 'Back')}</span>
+            </button>
+            <button type="button" onClick={handleSubmitClick} disabled={loading}
+              className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-[#1B4332] text-white text-sm font-semibold rounded-xl hover:bg-[#1B4332]/90 transition-all shadow-sm disabled:opacity-60">
+              {loading
+                ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                : <><Send className="w-4 h-4" /> {t('Отправить заявку', 'Arizani yuborish', 'Submit application')}</>}
+            </button>
+          </div>
+        </motion.div>
       </div>
+
+      {/* ── Public offer confirmation modal ── */}
+      {showOffer && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm px-4 py-6"
+          onClick={() => !loading && setShowOffer(false)}
+        >
+          <div
+            className="w-full max-w-lg bg-white rounded-3xl border border-[#ECE6D6] shadow-modal max-h-[85vh] flex flex-col overflow-hidden"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="h-1 w-full bg-gradient-to-r from-[#1B4332] to-[#2F6B53] shrink-0" />
+            <div className="p-6 sm:p-7 overflow-y-auto">
+              <h2 className="text-xl font-bold text-ink mb-1">
+                {t('Публичная оферта', 'Ommaviy oferta', 'Public offer')}
+              </h2>
+              <p className="text-xs text-muted mb-5">
+                {t(
+                  'Перед отправкой заявки ознакомьтесь с условиями и подтвердите согласие',
+                  'Arizani yuborishdan oldin shartlar bilan tanishing va roziligingizni tasdiqlang',
+                  'Please review the terms and confirm your agreement before submitting'
+                )}
+              </p>
+              <ol className="space-y-3 text-sm text-ink leading-relaxed list-decimal list-outside pl-5">
+                <li>
+                  {t(
+                    'Мы не гарантируем поступление в университет. Решение о принятии или отказе принимает только университет. Мы гарантируем со своей стороны выполнение оплаченной работы: перевод документов и подачу заявления в университет.',
+                    'Biz universitetga qabul qilinishingizni kafolatlamaymiz. Qabul qilish yoki rad etish haqidagi qarorni faqat universitet qabul qiladi. Biz o\'z tomonimizdan to\'langan ishning bajarilishini kafolatlaymiz: hujjatlarni tarjima qilish va universitetga ariza topshirish.',
+                    'We do not guarantee admission to the university. The decision to accept or reject an applicant is made solely by the university. On our part, we guarantee completion of the paid work: document translation and submission of the application to the university.'
+                  )}
+                </li>
+                <li>
+                  {t(
+                    'Ответ от университета обычно приходит в течение 1–5 месяцев после оплаты и подачи заявления. Срок может зависеть от университета.',
+                    'Universitetdan javob odatda to\'lov va ariza topshirilgandan so\'ng 1–5 oy ichida keladi. Muddat universitetga qarab farq qilishi mumkin.',
+                    'A response from the university usually arrives within 1–5 months after payment and submission. The timeframe may vary by university.'
+                  )}
+                </li>
+                <li>
+                  {t(
+                    'Если после оплаты вы передумали подавать документы, возврат денежных средств не производится.',
+                    'Agar to\'lovdan so\'ng hujjat topshirishdan voz kechsangiz, pul qaytarilmaydi.',
+                    'If you change your mind about submitting your documents after payment, no refund will be issued.'
+                  )}
+                </li>
+                <li>
+                  {t(
+                    'Оплачивая услугу, вы подтверждаете, что ознакомились и согласны с данными условиями.',
+                    'Xizmat uchun to\'lov qilish orqali siz ushbu shartlar bilan tanishganingizni va rozi ekanligingizni tasdiqlaysiz.',
+                    'By paying for the service, you confirm that you have read and agree to these terms.'
+                  )}
+                </li>
+              </ol>
+            </div>
+            <div className="p-5 sm:p-6 border-t border-[#ECE6D6] flex flex-col-reverse sm:flex-row gap-3 shrink-0">
+              <button type="button" onClick={() => setShowOffer(false)} disabled={loading}
+                className="flex-1 h-12 rounded-xl border-2 border-[#E7E1D3] text-sm font-semibold text-ink hover:border-[#1B4332]/30 transition-all disabled:opacity-60">
+                {t('Отмена', 'Bekor qilish', 'Cancel')}
+              </button>
+              <button type="button" onClick={handleSubmit} disabled={loading}
+                className="flex-1 h-14 sm:h-12 flex items-center justify-center gap-2 rounded-xl text-white text-base sm:text-sm font-bold sm:font-semibold shadow-md transition-all disabled:opacity-60 hover:-translate-y-0.5"
+                style={{ background: '#1B4332' }}>
+                {loading && <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />}
+                {t('Принимаю', 'Qabul qilaman', 'I accept')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Success modal */}
       {successModal && (
@@ -806,9 +578,9 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
             <h3 className="text-xl font-bold text-ink mb-2">{t('Заявка принята!', 'Ariza qabul qilindi!', 'Application accepted!')}</h3>
             <p className="text-muted text-sm leading-relaxed mb-4">
               {t(
-                'Ваша заявка в Al Qasimia University принята. Менеджер свяжется с вами для подтверждения оплаты.',
-                "Sizning arizangiz Al Qasimia University tomonidan qabul qilindi. Menejer to'lov tasdiqlash uchun siz bilan bog'lanadi.",
-                'Your application to Al Qasimia University has been received. A manager will contact you to confirm payment.'
+                'Ваша заявка в Al Qasimia University принята. Менеджер скоро свяжется с вами.',
+                "Al Qasimia University uchun arizangiz qabul qilindi. Menejer tez orada siz bilan bog'lanadi.",
+                'Your application to Al Qasimia University has been received. A manager will contact you soon.'
               )}
             </p>
             <a

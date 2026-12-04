@@ -879,6 +879,8 @@ export default function AdminPage() {
                         ['Мобильный', ex.mobile ?? selected.phone],
                         ['WhatsApp', ex.whatsapp],
                         ['Домашний тел.', ex.home_phone],
+                        ['Доп. номер', ex.extra_phone],
+                        ['Instagram / Facebook', ex.social_media],
                         ['Ближайший аэропорт', ex.nearest_airport],
                         ['Skype', ex.skype],
                         ['Instagram', ex.instagram_contact],
