@@ -31,6 +31,7 @@ interface AqExtra {
   nearest_airport?: string
   father?: { name?: string; phone?: string }
   mother?: { name?: string; phone?: string }
+  friend?: { name?: string; phone?: string }
   school_name?: string
   school_language?: string
   gpa?: string
@@ -472,12 +473,14 @@ export default function AdminQasimiaPage() {
 
                 {/* Parents */}
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted mb-2">Родители</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted mb-2">Родители и знакомый</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <Row icon={Users} label="Отец (фамилия и имя)" value={ex.father?.name} />
                     <Row icon={Phone} label="Номер отца" value={ex.father?.phone} />
                     <Row icon={Users} label="Мать (фамилия и имя)" value={ex.mother?.name} />
                     <Row icon={Phone} label="Номер матери" value={ex.mother?.phone} />
+                    <Row icon={Users} label="Знакомый (фамилия и имя)" value={ex.friend?.name} />
+                    <Row icon={Phone} label="Номер знакомого" value={ex.friend?.phone} />
                   </div>
                 </div>
 

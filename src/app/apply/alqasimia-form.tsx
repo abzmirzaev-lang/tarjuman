@@ -104,6 +104,8 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
     father_phone: '',
     mother_name: '',
     mother_phone: '',
+    friend_name: '',
+    friend_phone: '',
     school_name: '',
     school_language: '',
     gpa: '',
@@ -121,6 +123,7 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
       form.full_name, form.email, form.phone, form.nearest_airport,
       form.father_name, form.father_phone,
       form.mother_name, form.mother_phone,
+      form.friend_name, form.friend_phone,
       form.school_name, form.school_language, form.gpa, form.known_languages,
     ]
     if (required.some(v => !v.trim())) {
@@ -299,6 +302,15 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
               </Field>
               <Field label={t('Номер матери', 'Onasining raqami', "Mother's phone")} required>
                 <input type="tel" value={form.mother_phone} onChange={e => setF('mother_phone', e.target.value)}
+                  placeholder={phonePlaceholder} className={INPUT} maxLength={200} />
+              </Field>
+              <Field label={t('Фамилия и имя одного знакомого', 'Bitta tanishingizning familiyasi va ismi', 'Last and first name of one acquaintance')} required>
+                <input value={form.friend_name} onChange={e => setF('friend_name', e.target.value)}
+                  placeholder="Aliyev Bobur" className={INPUT} maxLength={200} />
+                <p className="text-xs text-muted mt-1">{latinHint}</p>
+              </Field>
+              <Field label={t('Номер знакомого', 'Tanishingizning raqami', "Acquaintance's phone")} required>
+                <input type="tel" value={form.friend_phone} onChange={e => setF('friend_phone', e.target.value)}
                   placeholder={phonePlaceholder} className={INPUT} maxLength={200} />
               </Field>
             </div>
