@@ -8,6 +8,7 @@ import {
   BedDouble, ShieldCheck, FileCheck, Instagram, Facebook,
   ChevronRight, BookOpen, ArrowRight
 } from 'lucide-react'
+import { VideoReviews, type VideoItem } from '@/components/VideoReviews'
 
 type Lang = 'ru' | 'uz' | 'en'
 
@@ -207,6 +208,27 @@ const BENEFITS = [
   },
 ]
 
+const VIDEOS: VideoItem[] = [
+  {
+    id: 'dh9hSgV3K9c',
+    title: {
+      ru: 'Видеоэкскурсия по кампусу Аль-Касимия',
+      uz: 'Al-Qosimiya kampusi bo‘ylab videoekskursiya',
+      en: 'Video tour of the Al Qasimia campus',
+    },
+    subtitle: { ru: 'Короткий обзор', uz: 'Qisqa sharh', en: 'Short overview' },
+  },
+  {
+    id: 'YmxEAeCWnFw',
+    title: {
+      ru: 'Полное видео об Университете Аль-Касимия, Шарджа, ОАЭ',
+      uz: 'Al-Qosimiya universiteti haqida to‘liq video, Shorja, BAA',
+      en: 'Full video about Al Qasimia University, Sharjah, UAE',
+    },
+    subtitle: { ru: 'Подробный обзор', uz: 'Batafsil sharh', en: 'Detailed overview' },
+  },
+]
+
 export default function AlQasimiaPage() {
   const [lang, setLang] = useLanguage()
   const c = T[(lang as Lang) ?? 'ru']
@@ -255,6 +277,11 @@ export default function AlQasimiaPage() {
           <motion.section initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
             <h2 className="text-2xl font-bold text-ink mb-4">{c.aboutTitle}</h2>
             <p className="text-gray-600 leading-relaxed text-base">{c.about}</p>
+          </motion.section>
+
+          {/* ── VIDEO REVIEWS ──────────────────────────────────────────── */}
+          <motion.section initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+            <VideoReviews videos={VIDEOS} lang={(lang as Lang) ?? 'ru'} />
           </motion.section>
 
           {/* ── AGE REQUIREMENTS ─────────────────────────────────────────── */}
