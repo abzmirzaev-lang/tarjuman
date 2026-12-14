@@ -472,14 +472,23 @@ export default function ApplyDohaPage() {
               </p>
               <ol className="space-y-3 text-sm text-ink leading-relaxed list-decimal list-outside pl-5">
                 {[
-                  [t('Отсутствие возврата средств.', 'Pul qaytarilmaydi.', 'No refunds.'),
-                   t('После оплаты и начала оказания услуги денежные средства возврату не подлежат.', 'To\'lov qilingandan va xizmat ko\'rsatish boshlangandan so\'ng pul qaytarilmaydi.', 'Once payment is made and the service has started, the funds are non-refundable.')],
-                  [t('Отсутствие гарантии поступления.', 'Qabul kafolatlanmaydi.', 'No guarantee of admission.'),
-                   t('TARJUMAN EDU не гарантирует зачисление. Решение о приёме или отказе принимает исключительно учебное заведение.', 'TARJUMAN EDU qabul qilinishni kafolatlamaydi. Qabul yoki rad etish to\'g\'risidagi qarorni faqat o\'quv muassasasi qabul qiladi.', 'TARJUMAN EDU does not guarantee enrollment. The decision to admit or reject is made solely by the school.')],
-                  [t('Согласие с условиями.', 'Shartlarga rozilik.', 'Acceptance of terms.'),
-                   t('Отправка заявки и оплата услуг означают ваше согласие со всеми перечисленными условиями.', 'Ariza yuborish va xizmatlar uchun to\'lov qilish yuqoridagi barcha shartlarga roziligingizni bildiradi.', 'Submitting an application and paying for the services constitute your agreement to all of the above terms.')],
-                ].map(([title, text], i) => (
-                  <li key={i}><span className="font-semibold">{title}</span> {text}</li>
+                  t('Мы не гарантируем поступление в учебное заведение. Решение о принятии студента принимает исключительно школа или университет.',
+                    'Biz o\'quv muassasasiga qabul qilinishni kafolatlamaymiz. Talabani qabul qilish to\'g\'risidagi qarorni faqat maktab yoki universitet qabul qiladi.',
+                    'We do not guarantee admission to the educational institution. The decision to accept a student is made solely by the school or university.'),
+                  t('Мы гарантируем качественное выполнение своей работы: перевод документов, оформление и подачу заявки.',
+                    'Biz o\'z ishimizni sifatli bajarishni kafolatlaymiz: hujjatlarni tarjima qilish, arizani rasmiylashtirish va topshirish.',
+                    'We guarantee high-quality work: document translation, preparing and submitting the application.'),
+                  t('После оплаты возврат денежных средств не производится.',
+                    'To\'lovdan so\'ng pul qaytarilmaydi.',
+                    'No refunds are made after payment.'),
+                  t('Первые ответы обычно поступают в течение 3–4 недель после подачи документов, согласно информации на официальном сайте учебного заведения. Возможны задержки.',
+                    'O\'quv muassasasining rasmiy saytidagi ma\'lumotlarga ko\'ra, dastlabki javoblar odatda hujjatlar topshirilgandan keyin 3–4 hafta ichida keladi. Kechikishlar bo\'lishi mumkin.',
+                    'According to the institution\'s official website, first responses usually arrive within 3–4 weeks after the documents are submitted. Delays are possible.'),
+                  t('Оплачивая наши услуги, клиент подтверждает, что ознакомился и согласен со всеми условиями настоящей оферты.',
+                    'Xizmatlarimiz uchun to\'lov qilish orqali mijoz ushbu ofertaning barcha shartlari bilan tanishganini va rozi ekanini tasdiqlaydi.',
+                    'By paying for our services, the client confirms that they have read and agree to all the terms of this offer.'),
+                ].map((text, i) => (
+                  <li key={i}>{text}</li>
                 ))}
               </ol>
               <p className="text-sm text-ink font-medium mt-5">{t('Благодарим за доверие к TARJUMAN EDU!', 'TARJUMAN EDU\'ga bildirgan ishonchingiz uchun rahmat!', 'Thank you for trusting TARJUMAN EDU!')}</p>
