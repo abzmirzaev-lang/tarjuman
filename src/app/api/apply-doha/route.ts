@@ -1,22 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { notifyAdmin } from '@/lib/telegram'
-import { SAUDI_PACKAGES } from '@/lib/saudiPackages'
 import {
-  SOHA_COUNTRY, SOHA_SCHOOL, SPOKEN_LANGUAGES, PARENT_LANGUAGES, LANGUAGE_LEVELS,
-  TARGET_LEVELS, QURAN_LEVELS, MAX_SIBLINGS, MAX_BIRTH_ORDER, findOpt,
-} from '@/lib/sohaSchool'
+  DOHA_COUNTRY, DOHA_SCHOOL, SPOKEN_LANGUAGES, PARENT_LANGUAGES, LANGUAGE_LEVELS,
+  TARGET_LEVELS, QURAN_LEVELS, MAX_SIBLINGS, MAX_BIRTH_ORDER, DOHA_PRICE_USD, findOpt,
+} from '@/lib/dohaSchool'
 
-// Public anketa endpoint for the Soha Islamic school. Works without an account
+// Public anketa endpoint for the Doha Islamic school. Works without an account
 // (like /api/apply-qasimia); writes with the service role and returns only the new id.
 
 const GMAIL_RE = /^[^\s@]+@gmail\.com$/i
 const PHONE_RE = /^\+?[0-9 ()-]{7,20}$/
 const MAX = 200
 const MAX_ADDRESS = 500
-
-const PACKAGES = ['STANDARD', 'VIP'] as const
-type Pkg = typeof PACKAGES[number]
 
 // Best-effort per-instance rate limit: 5 submissions per IP per 10 minutes
 const hits = new Map<string, number[]>()
@@ -113,15 +109,15 @@ export async function POST(req: NextRequest) {
     const parentOther = pl.includes('other') ? str(body.parent_language_other, true, 60) : null
     if (parentOther === undefined) return bad('parent_language_other')
 
-    if (!PACKAGES.includes(body.package)) return bad('package')
-    const pkg = body.package as Pkg
-    const price = SAUDI_PACKAGES[pkg].priceUSD // price always resolved server-side
+    // One tariff; price always resolved server-side
+    const pkg = 'STANDARD'
+    const price = DOHA_PRICE_USD
 
     const supabase = getSupabase()
 
     const extraData = {
-      university: SOHA_SCHOOL.en,
-      school: 'soha',
+      university: DOHA_SCHOOL.en,
+      school: 'doha',
       package: pkg,
       package_price_usd: price,
       email: (f.email as string).toLowerCase(),
@@ -146,8 +142,8 @@ export async function POST(req: NextRequest) {
       .from('applications')
       .insert({
         user_id:         null,
-        country:         SOHA_COUNTRY,
-        university_name: SOHA_SCHOOL.en,
+        country:         DOHA_COUNTRY,
+        university_name: DOHA_SCHOOL.en,
         service_package: pkg,
         status:          'REGISTERED',
         full_name:       f.full_name,
@@ -158,27 +154,27 @@ export async function POST(req: NextRequest) {
       .single()
 
     if (error || !app) {
-      console.error('apply-soha insert error:', error)
+      console.error('apply-doha insert error:', error)
       return NextResponse.json({ error: 'internal_error' }, { status: 500 })
     }
 
     const ru = (list: typeof QURAN_LEVELS, k: string) => findOpt(list, k)?.ru ?? k
     await notifyAdmin(
-      `🕌 Новая заявка — ${SOHA_SCHOOL.admin}\n\n` +
+      `🕌 Новая заявка — ${DOHA_SCHOOL.admin}\n\n` +
       `Имя: ${f.full_name}\n` +
       `Gmail: ${extraData.email}\n` +
       `WhatsApp: ${f.whatsapp}\n` +
       `Арабский: ${ru(TARGET_LEVELS, body.arabic_level)}\n` +
       `Английский: ${ru(TARGET_LEVELS, body.english_level)}\n` +
       `Коран: ${ru(QURAN_LEVELS, body.quran_level)}\n` +
-      `Тариф: ${pkg === 'VIP' ? 'VIP' : 'Standard'} — $${price}\n` +
+      `Оплата: $${price}\n` +
       `ID: ${app.id.slice(0, 8)}\n\n` +
-      `https://tarjumanedu.com/admin/soha`
+      `https://tarjumanedu.com/admin/doha`
     ).catch(console.error)
 
     return NextResponse.json({ ok: true, id: app.id })
   } catch (err) {
-    console.error('apply-soha error:', err)
+    console.error('apply-doha error:', err)
     return NextResponse.json({ error: 'internal_error' }, { status: 500 })
   }
 }

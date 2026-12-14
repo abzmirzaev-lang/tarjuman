@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/adminAuth'
-import { SOHA_COUNTRY } from '@/lib/sohaSchool'
+import { DOHA_COUNTRY } from '@/lib/dohaSchool'
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req)
@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
   const { data, error } = await auth.supabase
     .from('applications')
     .select('*')
-    .eq('country', SOHA_COUNTRY)
+    .eq('country', DOHA_COUNTRY)
     .order('created_at', { ascending: false })
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })

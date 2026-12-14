@@ -6,7 +6,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   if (!auth.ok) return auth.response
 
   const { path } = await req.json().catch(() => ({}))
-  if (typeof path !== 'string' || !path.startsWith(`soha/${params.id}/`)) {
+  if (typeof path !== 'string' || !path.startsWith(`doha/${params.id}/`)) {
     return NextResponse.json({ error: 'invalid_path' }, { status: 400 })
   }
 

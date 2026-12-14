@@ -389,9 +389,9 @@ export default function AdminPage() {
             className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-500 hover:text-[#1B4332] hover:bg-[#1B4332]/5 transition-all">
             <GraduationCap className="w-4 h-4" /> Подача в Al Qasimia
           </button>
-          <button onClick={() => router.push('/admin/soha')}
+          <button onClick={() => router.push('/admin/doha')}
             className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-500 hover:text-[#1B4332] hover:bg-[#1B4332]/5 transition-all">
-            <BookOpen className="w-4 h-4" /> Подача в школу «Соха»
+            <BookOpen className="w-4 h-4" /> Подача в школу в Дохе
           </button>
           <button onClick={() => setBroadcastOpen(true)}
             className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-500 hover:text-[#1B4332] hover:bg-[#1B4332]/5 transition-all">
@@ -421,7 +421,7 @@ export default function AdminPage() {
             <button onClick={() => router.push('/admin/qasimia')} aria-label="Подача в Al Qasimia" className="md:hidden p-2 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-600 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4332]/30">
               <GraduationCap className="w-4 h-4" />
             </button>
-            <button onClick={() => router.push('/admin/soha')} aria-label="Подача в школу «Соха»" className="md:hidden p-2 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-600 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4332]/30">
+            <button onClick={() => router.push('/admin/doha')} aria-label="Подача в школу в Дохе" className="md:hidden p-2 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-600 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4332]/30">
               <BookOpen className="w-4 h-4" />
             </button>
             <button onClick={loadData} aria-label="Обновить данные" className="p-2 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-600 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4332]/30">

@@ -1,33 +1,33 @@
-// Islamic school "Soha": shared constants for the public anketa (/apply/soha),
-// its submit route (/api/apply-soha) and the admin board (/admin/soha).
-// Applications live in public.applications with country = SOHA_COUNTRY;
+// Islamic school Doha: shared constants for the public anketa (/apply/doha),
+// its submit route (/api/apply-doha) and the admin board (/admin/doha).
+// Applications live in public.applications with country = DOHA_COUNTRY;
 // anketa answers and admin documents are kept in extra_data (no migration).
 
-export const SOHA_COUNTRY = 'SOHA'
+export const DOHA_COUNTRY = 'DOHA'
 
 // Display name of the school. Change it here and every page follows.
-export const SOHA_SCHOOL = {
-  ru: 'Исламская школа «Соха»',
-  uz: '«Soha» islom maktabi',
-  en: 'Soha Islamic School',
-  admin: 'Исламская школа «Соха»',
+export const DOHA_SCHOOL = {
+  ru: 'Исламская школа в Дохе',
+  uz: 'Dohadagi islom maktabi',
+  en: 'Islamic School in Doha',
+  admin: 'Исламская школа в Дохе',
 }
 
-export type SohaStatus = 'REGISTERED' | 'PAID' | 'IN_PROGRESS' | 'UNDER_REVIEW' | 'SUBMITTED' | 'COMPLETED' | 'REJECTED'
+export type DohaStatus = 'REGISTERED' | 'PAID' | 'IN_PROGRESS' | 'UNDER_REVIEW' | 'SUBMITTED' | 'COMPLETED' | 'REJECTED'
 
 // Allowed board moves: to ← from (same 4 stages as Saudi and Al Qasimia)
-export const SOHA_TRANSITIONS: Record<string, SohaStatus[]> = {
+export const DOHA_TRANSITIONS: Record<string, DohaStatus[]> = {
   PAID:         ['REGISTERED'],
   UNDER_REVIEW: ['PAID', 'IN_PROGRESS'],
   SUBMITTED:    ['UNDER_REVIEW'],
 }
 
-export const SOHA_DOC_KEYS = {
+export const DOHA_DOC_KEYS = {
   original:   'admin_documents',
   translated: 'admin_translated_documents',
 } as const
 
-export type SohaDocCategory = keyof typeof SOHA_DOC_KEYS
+export type DohaDocCategory = keyof typeof DOHA_DOC_KEYS
 
 export interface Option { key: string; ru: string; uz: string; en: string }
 
@@ -94,3 +94,13 @@ export const MAX_SIBLINGS = 15
 export const MAX_BIRTH_ORDER = 16
 
 export const findOpt = (list: Option[], key: string | undefined | null) => list.find(o => o.key === key)
+
+// ── Price ───────────────────────────────────────────────────────────────────
+
+// One tariff for this school. Stored as service_package 'STANDARD' (existing enum value).
+export const DOHA_PRICE_USD = 110
+export const DOHA_FEATURES: Option[] = [
+  { key: 'translation', ru: 'Перевод документов на арабский', uz: 'Hujjatlarni arab tiliga tarjima qilish', en: 'Document translation into Arabic' },
+  { key: 'submission',  ru: 'Подача документов в школу',      uz: 'Maktabga hujjat topshirish',            en: 'Submission to the school' },
+  { key: 'support',     ru: 'Личный менеджер на связи',       uz: 'Shaxsiy menejer aloqada',              en: 'Dedicated personal manager' },
+]

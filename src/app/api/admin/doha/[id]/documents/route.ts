@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/adminAuth'
-import { SOHA_COUNTRY, SOHA_DOC_KEYS, SohaDocCategory } from '@/lib/sohaSchool'
+import { DOHA_COUNTRY, DOHA_DOC_KEYS, DohaDocCategory } from '@/lib/dohaSchool'
 
 function docKey(category: unknown) {
-  return typeof category === 'string' && category in SOHA_DOC_KEYS
-    ? SOHA_DOC_KEYS[category as SohaDocCategory]
+  return typeof category === 'string' && category in DOHA_DOC_KEYS
+    ? DOHA_DOC_KEYS[category as DohaDocCategory]
     : null
 }
 
@@ -13,7 +13,7 @@ async function loadApp(supabase: any, id: string) {
     .from('applications')
     .select('id, extra_data')
     .eq('id', id)
-    .eq('country', SOHA_COUNTRY)
+    .eq('country', DOHA_COUNTRY)
     .single()
   return data as { id: string; extra_data: Record<string, any> | null } | null
 }
@@ -34,7 +34,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   if (!app) return NextResponse.json({ error: 'not_found' }, { status: 404 })
 
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_')
-  const filePath = `soha/${params.id}/${category}/${Date.now()}_${safeName}`
+  const filePath = `doha/${params.id}/${category}/${Date.now()}_${safeName}`
 
   const { error: uploadError } = await auth.supabase.storage
     .from('documents')
@@ -66,7 +66,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
 
   const { path, category } = await req.json().catch(() => ({}))
   const key = docKey(category)
-  if (typeof path !== 'string' || !path.startsWith(`soha/${params.id}/`) || !key) {
+  if (typeof path !== 'string' || !path.startsWith(`doha/${params.id}/`) || !key) {
     return NextResponse.json({ error: 'path_and_category_required' }, { status: 400 })
   }
 

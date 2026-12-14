@@ -1,22 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/adminAuth'
-import { SOHA_COUNTRY, SOHA_TRANSITIONS } from '@/lib/sohaSchool'
+import { DOHA_COUNTRY, DOHA_TRANSITIONS } from '@/lib/dohaSchool'
 
-// Moves a Soha school application one column forward on the board.
+// Moves a Doha school application one column forward on the board.
 // Body: { to: 'PAID' | 'UNDER_REVIEW' | 'SUBMITTED' }
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
   const auth = await requireAdmin(req)
   if (!auth.ok) return auth.response
 
   const { to } = await req.json().catch(() => ({}))
-  const allowedFrom = typeof to === 'string' ? SOHA_TRANSITIONS[to] : undefined
+  const allowedFrom = typeof to === 'string' ? DOHA_TRANSITIONS[to] : undefined
   if (!allowedFrom) return NextResponse.json({ error: 'invalid_status' }, { status: 400 })
 
   const { data: app } = await auth.supabase
     .from('applications')
     .select('id, status')
     .eq('id', params.id)
-    .eq('country', SOHA_COUNTRY)
+    .eq('country', DOHA_COUNTRY)
     .single()
 
   if (!app) return NextResponse.json({ error: 'not_found' }, { status: 404 })

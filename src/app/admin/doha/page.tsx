@@ -13,9 +13,9 @@ import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase/client'
 import { cn, getInitials } from '@/lib/utils'
 import {
-  SOHA_SCHOOL, SPOKEN_LANGUAGES, PARENT_LANGUAGES, LANGUAGE_LEVELS, TARGET_LEVELS,
-  QURAN_LEVELS, findOpt, type SohaStatus as AqStatus, type Option,
-} from '@/lib/sohaSchool'
+  DOHA_SCHOOL, SPOKEN_LANGUAGES, PARENT_LANGUAGES, LANGUAGE_LEVELS, TARGET_LEVELS,
+  QURAN_LEVELS, DOHA_PRICE_USD, findOpt, type DohaStatus as AqStatus, type Option,
+} from '@/lib/dohaSchool'
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -77,8 +77,8 @@ const PKG_COLOR: Record<string, string> = {
   STANDARD: 'bg-emerald-50 text-emerald-700',
   VIP:      'bg-amber-50 text-amber-800',
 }
-const PKG_NAME: Record<string, string> = { STANDARD: 'Standard', VIP: 'VIP' }
-const PKG_PRICE: Record<string, number> = { STANDARD: 79, VIP: 99 }
+const PKG_NAME: Record<string, string> = { STANDARD: 'Оплата', VIP: 'VIP' }
+const PKG_PRICE: Record<string, number> = { STANDARD: DOHA_PRICE_USD }
 
 const ru = (list: Option[], key?: string | null) => (key ? findOpt(list, key)?.ru ?? key : null)
 
@@ -199,7 +199,7 @@ function Row({ icon: Icon, label, value, wide }: { icon: any; label: string; val
 
 // ── Main page ────────────────────────────────────────────────────────────
 
-export default function AdminSohaPage() {
+export default function AdminDohaPage() {
   const router = useRouter()
   const [checking, setChecking] = useState(true)
   const [apps, setApps] = useState<AqApp[]>([])
@@ -240,7 +240,7 @@ export default function AdminSohaPage() {
   const loadData = useCallback(async () => {
     setLoading(true)
     try {
-      const res = await authFetch('/api/admin/soha')
+      const res = await authFetch('/api/admin/doha')
       const json = await res.json()
       if (!res.ok) throw new Error(json.error ?? 'Ошибка загрузки')
       setApps(json.applications ?? [])
@@ -256,7 +256,7 @@ export default function AdminSohaPage() {
   }
 
   async function moveTo(app: AqApp, to: AqStatus) {
-    const res = await authFetch(`/api/admin/soha/${app.id}/status`, {
+    const res = await authFetch(`/api/admin/doha/${app.id}/status`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ to }),
@@ -293,7 +293,7 @@ export default function AdminSohaPage() {
       const form = new FormData()
       form.append('file', file)
       form.append('category', category)
-      const res = await authFetch(`/api/admin/soha/${app.id}/documents`, { method: 'POST', body: form })
+      const res = await authFetch(`/api/admin/doha/${app.id}/documents`, { method: 'POST', body: form })
       const json = await res.json()
       if (!res.ok) throw new Error(json.error ?? 'Ошибка загрузки')
       patchApp(app.id, { extra_data: json.extra_data })
@@ -304,7 +304,7 @@ export default function AdminSohaPage() {
 
   async function downloadDoc(app: AqApp, path: string) {
     try {
-      const res = await authFetch(`/api/admin/soha/${app.id}/documents/download`, {
+      const res = await authFetch(`/api/admin/doha/${app.id}/documents/download`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path }),
       })
       const json = await res.json()
@@ -315,7 +315,7 @@ export default function AdminSohaPage() {
 
   async function deleteDoc(app: AqApp, category: 'original' | 'translated', path: string) {
     try {
-      const res = await authFetch(`/api/admin/soha/${app.id}/documents`, {
+      const res = await authFetch(`/api/admin/doha/${app.id}/documents`, {
         method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path, category }),
       })
       const json = await res.json()
@@ -353,7 +353,7 @@ export default function AdminSohaPage() {
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <div className="flex-1 min-w-[140px]">
-            <h1 className="text-base sm:text-lg font-bold text-ink truncate">🕌 Подача в {SOHA_SCHOOL.admin}</h1>
+            <h1 className="text-base sm:text-lg font-bold text-ink truncate">🕌 Подача в {DOHA_SCHOOL.admin}</h1>
             <p className="text-xs text-muted">{apps.length} заявок всего</p>
           </div>
           <button onClick={loadData} className="p-2 rounded-lg hover:bg-[#F5F1E8] text-muted hover:text-ink shrink-0 order-2 sm:order-3" title="Обновить">

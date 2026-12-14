@@ -10,11 +10,10 @@ import { toast } from 'sonner'
 import { useLanguage } from '@/hooks/useLanguage'
 import type { AppLanguage } from '@/types'
 import { cn } from '@/lib/utils'
-import { SAUDI_PACKAGES, SAUDI_FEATURES } from '@/lib/saudiPackages'
 import {
-  SOHA_SCHOOL, SPOKEN_LANGUAGES, PARENT_LANGUAGES, LANGUAGE_LEVELS, TARGET_LEVELS,
-  QURAN_LEVELS, MAX_SIBLINGS, label, type Option,
-} from '@/lib/sohaSchool'
+  DOHA_SCHOOL, SPOKEN_LANGUAGES, PARENT_LANGUAGES, LANGUAGE_LEVELS, TARGET_LEVELS,
+  QURAN_LEVELS, MAX_SIBLINGS, DOHA_PRICE_USD, DOHA_FEATURES, label, type Option,
+} from '@/lib/dohaSchool'
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 
@@ -24,9 +23,6 @@ const TEXTAREA = 'w-full px-4 py-3 text-base border border-[#E7E1D3] rounded-xl 
 
 const GMAIL_RE = /^[^\s@]+@gmail\.com$/i
 const PHONE_RE = /^\+?[0-9 ()-]{7,20}$/
-
-type PkgId = 'STANDARD' | 'VIP'
-const PKG_IDS: PkgId[] = ['STANDARD', 'VIP']
 
 // ── Small building blocks ─────────────────────────────────────────────────────
 
@@ -139,11 +135,11 @@ function Stepper({ value, onChange, min, max, title }: {
 
 interface SpokenLang { key: string; level: string; name: string }
 
-export default function ApplySohaPage() {
+export default function ApplyDohaPage() {
   const [lang, setLang] = useLanguage()
   const ru = lang === 'ru'; const uz = lang === 'uz'
   const t = (r: string, u: string, e: string) => (ru ? r : uz ? u : e)
-  const school = ru ? SOHA_SCHOOL.ru : uz ? SOHA_SCHOOL.uz : SOHA_SCHOOL.en
+  const school = ru ? DOHA_SCHOOL.ru : uz ? DOHA_SCHOOL.uz : DOHA_SCHOOL.en
 
   const [form, setForm] = useState({
     full_name: '', email: '', whatsapp: '', extra_phone: '', address: '',
@@ -157,7 +153,6 @@ export default function ApplySohaPage() {
   const [birthOrder, setBirthOrder] = useState(0) // 0 = not chosen
   const [languages, setLanguages] = useState<SpokenLang[]>([])
   const [parentLangs, setParentLangs] = useState<string[]>([])
-  const [pkg, setPkg] = useState<PkgId | ''>('')
   const [honeypot, setHoneypot] = useState('')
 
   const [loading, setLoading] = useState(false)
@@ -175,7 +170,7 @@ export default function ApplySohaPage() {
   const toggleParentLang = (key: string) =>
     setParentLangs(ls => ls.includes(key) ? ls.filter(k => k !== key) : [...ls, key])
 
-  // Progress: 10 questions + name + package
+  // Progress: 10 questions + name
   const progress = useMemo(() => {
     const checks = [
       form.full_name.trim().length >= 3,
@@ -189,10 +184,9 @@ export default function ApplySohaPage() {
       !!form.english_level,
       !!form.quran_level,
       parentLangs.length > 0 && (!parentLangs.includes('other') || form.parent_language_other.trim().length > 0),
-      !!pkg,
     ]
     return Math.round((checks.filter(Boolean).length / checks.length) * 100)
-  }, [form, order, languages, parentLangs, pkg])
+  }, [form, order, languages, parentLangs])
 
   const orderLabel = (n: number) =>
     ru ? `${n}-й` : uz ? `${n}-farzand` : n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`
@@ -213,7 +207,6 @@ export default function ApplySohaPage() {
     if (!form.quran_level) return err(t('Укажите, сколько знает из Корана наизусть', 'Qur\'ondan qancha yod bilishini belgilang', 'Choose how much of the Quran is memorised'))
     if (!parentLangs.length) return err(t('Выберите язык общения родителей', 'Ota-onaning muloqot tilini tanlang', 'Choose the parents\' language'))
     if (parentLangs.includes('other') && !form.parent_language_other.trim()) return err(t('Напишите язык родителей', 'Ota-ona tilini yozing', 'Name the parents\' language'))
-    if (!pkg) return err(t('Выберите пакет услуг', 'Xizmat paketini tanlang', 'Choose a service package'))
     return true
   }
 
@@ -223,7 +216,7 @@ export default function ApplySohaPage() {
     if (loading || !validate()) return
     setLoading(true)
     try {
-      const res = await fetch('/api/apply-soha', {
+      const res = await fetch('/api/apply-doha', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -231,7 +224,6 @@ export default function ApplySohaPage() {
           brothers, sisters, birth_order: order,
           languages: languages.map(l => ({ key: l.key, level: l.level, name: l.key === 'other' ? l.name : undefined })),
           parent_languages: parentLangs,
-          package: pkg,
           lang,
           website: honeypot,
         }),
@@ -432,37 +424,24 @@ export default function ApplySohaPage() {
             </Field>
           </Section>
 
-          {/* Package */}
-          <Section n={t('Шаг 6', '6-qadam', 'Step 6')} icon={CheckCircle2} title={t('Пакет услуг', 'Xizmat paketi', 'Service package')}>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {PKG_IDS.map(id => {
-                const p = SAUDI_PACKAGES[id]
-                const on = pkg === id
-                return (
-                  <button key={id} type="button" onClick={() => setPkg(id)} aria-pressed={on}
-                    className={cn('text-left rounded-2xl border-2 p-4 transition-all',
-                      on ? 'border-[#1B4332] bg-[#1B4332]/5 shadow-md' : 'border-[#ECE6D6] bg-white hover:border-[#1B4332]/30')}>
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-2">
-                        <span className={cn('w-4 h-4 rounded-full border-2 flex items-center justify-center', on ? 'border-[#1B4332] bg-[#1B4332]' : 'border-gray-300')}>
-                          {on && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
-                        </span>
-                        <span className="font-bold text-ink">{ru ? p.name_ru : uz ? p.name_uz : p.name_en}</span>
-                      </div>
-                      <span className="text-2xl font-bold text-ink">${p.priceUSD}</span>
-                    </div>
-                    <p className="text-xs text-muted mb-3">{ru ? p.tagline_ru : uz ? p.tagline_uz : p.tagline_en}</p>
-                    <div className="space-y-1.5">
-                      {SAUDI_FEATURES.filter(f => p.features[f.key]).map(f => (
-                        <div key={f.key} className="flex items-center gap-2 text-xs text-ink">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#1B4332] shrink-0" />
-                          {ru ? f.label_ru : uz ? f.label_uz : f.label_en}
-                        </div>
-                      ))}
-                    </div>
-                  </button>
-                )
-              })}
+          {/* Price */}
+          <Section n={t('Шаг 6', '6-qadam', 'Step 6')} icon={CheckCircle2} title={t('Стоимость услуг', 'Xizmat narxi', 'Service fee')}>
+            <div className="rounded-2xl border-2 border-[#1B4332] bg-[#1B4332]/5 p-5">
+              <div className="flex items-center justify-between mb-3">
+                <span className="font-bold text-ink">{t('Полное сопровождение', 'To\'liq kuzatuv', 'Full support')}</span>
+                <span className="text-3xl font-bold text-ink">${DOHA_PRICE_USD}</span>
+              </div>
+              <div className="space-y-1.5">
+                {DOHA_FEATURES.map(f => (
+                  <div key={f.key} className="flex items-center gap-2 text-sm text-ink">
+                    <CheckCircle2 className="w-4 h-4 text-[#1B4332] shrink-0" />
+                    {label(f, lang)}
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-muted mt-3">
+                {t('Оплата после связи с менеджером.', 'To\'lov menejer bilan bog\'langandan keyin.', 'Payment after the manager contacts you.')}
+              </p>
             </div>
           </Section>
 
@@ -533,9 +512,9 @@ export default function ApplySohaPage() {
             </div>
             <h3 className="text-xl font-bold text-ink mb-2">{t('Заявка принята!', 'Ariza qabul qilindi!', 'Application accepted!')}</h3>
             <p className="text-muted text-sm leading-relaxed mb-5">
-              {t(`Ваша заявка в ${SOHA_SCHOOL.ru} принята. Менеджер скоро свяжется с вами в WhatsApp.`,
-                 `${SOHA_SCHOOL.uz} uchun arizangiz qabul qilindi. Menejer tez orada WhatsApp orqali bog'lanadi.`,
-                 `Your application to ${SOHA_SCHOOL.en} has been received. A manager will contact you on WhatsApp soon.`)}
+              {t(`Ваша заявка в ${DOHA_SCHOOL.ru} принята. Менеджер скоро свяжется с вами в WhatsApp.`,
+                 `${DOHA_SCHOOL.uz} uchun arizangiz qabul qilindi. Menejer tez orada WhatsApp orqali bog'lanadi.`,
+                 `Your application to ${DOHA_SCHOOL.en} has been received. A manager will contact you on WhatsApp soon.`)}
             </p>
             <a href="https://t.me/TARJUMAN_EDU" target="_blank" rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-[#229ED9] text-white font-semibold hover:bg-[#1a8fc4] transition-colors mb-3">
