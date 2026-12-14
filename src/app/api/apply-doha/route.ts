@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
       full_name:   str(body.full_name, true),
       email:       str(body.email, true),
       whatsapp:    str(body.whatsapp, true),
-      extra_phone: str(body.extra_phone, false),
+      extra_phone: str(body.extra_phone, true),
       address:     str(body.address, true, MAX_ADDRESS),
       quran_note:  str(body.quran_note, false),
     }
@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
     if ((f.full_name as string).length < 3) return bad('full_name')
     if (!GMAIL_RE.test(f.email as string)) return bad('email')
     if (!PHONE_RE.test(f.whatsapp as string)) return bad('whatsapp')
-    if (f.extra_phone && !PHONE_RE.test(f.extra_phone)) return bad('extra_phone')
+    if (!PHONE_RE.test(f.extra_phone as string)) return bad('extra_phone')
 
     // Family
     const brothers = int(body.brothers, 0, MAX_SIBLINGS)
