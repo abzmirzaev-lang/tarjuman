@@ -176,7 +176,7 @@ export default function ApplyDohaPage() {
       form.full_name.trim().length >= 3,
       GMAIL_RE.test(form.email.trim()),
       PHONE_RE.test(form.whatsapp.trim()),
-      true, // second number is optional
+      PHONE_RE.test(form.extra_phone.trim()),
       form.address.trim().length > 0,
       order > 0,
       languages.length > 0 && languages.every(l => l.level && (l.key !== 'other' || l.name.trim())),
@@ -196,7 +196,7 @@ export default function ApplyDohaPage() {
     if (form.full_name.trim().length < 3) return err(t('Укажите ФИО ученика', 'O\'quvchining F.I.Sh.ni kiriting', 'Enter the student\'s full name'))
     if (!GMAIL_RE.test(form.email.trim())) return err(t('Укажите почту Gmail (@gmail.com)', 'Gmail manzilini kiriting (@gmail.com)', 'Enter a Gmail address (@gmail.com)'))
     if (!PHONE_RE.test(form.whatsapp.trim())) return err(t('Укажите номер WhatsApp', 'WhatsApp raqamini kiriting', 'Enter your WhatsApp number'))
-    if (form.extra_phone.trim() && !PHONE_RE.test(form.extra_phone.trim())) return err(t('Проверьте второй номер', 'Ikkinchi raqamni tekshiring', 'Check the second number'))
+    if (!PHONE_RE.test(form.extra_phone.trim())) return err(t('Укажите второй номер', 'Ikkinchi raqamni kiriting', 'Enter the second number'))
     if (!form.address.trim()) return err(t('Укажите полный адрес проживания', 'To\'liq yashash manzilini kiriting', 'Enter your full home address'))
     if (!order) return err(t('Укажите, каким по счёту ребёнком он является в семье', 'Oilada nechanchi farzand ekanini belgilang', 'Choose the child\'s birth order'))
     if (!languages.length) return err(t('Выберите языки, которыми владеет ученик', 'O\'quvchi biladigan tillarni tanlang', 'Choose the languages the student speaks'))
@@ -312,8 +312,8 @@ export default function ApplyDohaPage() {
                 <input type="tel" value={form.whatsapp} onChange={e => setF('whatsapp', e.target.value)} placeholder={phonePh} className={cn(INPUT, 'pl-11')} maxLength={20} autoComplete="tel" />
               </div>
             </Field>
-            <Field num={3} label={t('Второй номер', 'Ikkinchi raqam', 'Second number')}
-              hint={t('Необязательно: номер родителя или другой номер для связи', 'Ixtiyoriy: ota-ona yoki boshqa aloqa raqami', 'Optional: a parent\'s or another contact number')}>
+            <Field num={3} label={t('Второй номер', 'Ikkinchi raqam', 'Second number')} required
+              hint={t('Номер родителя или другой номер для связи', 'Ota-ona yoki boshqa aloqa raqami', 'A parent\'s or another contact number')}>
               <div className="relative">
                 <Phone className="w-4 h-4 text-muted absolute left-4 top-1/2 -translate-y-1/2" />
                 <input type="tel" value={form.extra_phone} onChange={e => setF('extra_phone', e.target.value)} placeholder={phonePh} className={cn(INPUT, 'pl-11')} maxLength={20} />
@@ -338,9 +338,7 @@ export default function ApplyDohaPage() {
                 <Stepper title={t('Сёстры', 'Opa-singillar', 'Sisters')} value={sisters} onChange={setSisters} min={0} max={MAX_SIBLINGS} />
               </div>
               <p className="text-xs text-muted mt-4 mb-2">
-                {t(`Всего детей в семье: ${childrenTotal}. Каким по счёту родился ученик?`,
-                   `Oiladagi farzandlar soni: ${childrenTotal}. O'quvchi nechanchi farzand?`,
-                   `Children in the family: ${childrenTotal}. Which child is the student?`)}
+                {t('Каким по счёту родился ученик?', 'O\'quvchi nechanchi farzand?', 'Which child is the student?')}
               </p>
               <div className="flex flex-wrap gap-2">
                 {Array.from({ length: childrenTotal }, (_, i) => i + 1).map(n => (
