@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { notifyAdmin, sendTelegram } from '@/lib/telegram'
+import { notifyManager } from '@/lib/managerNotify'
 import { SAUDI_PACKAGES } from '@/lib/saudiPackages'
 import { BACHELOR_PROGRAMS, MASTER_PROGRAMS } from '@/lib/qasimiaPrograms'
 
@@ -177,6 +178,8 @@ export async function POST(req: NextRequest) {
         ).catch(console.error)
       }
     }
+
+    await notifyManager({ id: app.id, form: 'qasimia', package: pkg, price, name: f.full_name as string, ref: body.ref })
 
     return NextResponse.json({ ok: true, id: app.id })
   } catch (err) {

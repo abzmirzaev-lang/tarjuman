@@ -3,7 +3,7 @@ import Link from 'next/link'
 
 export const metadata: Metadata = {
   title: 'Study in Saudi Arabia — Tarjuman Edu | University Admission Help',
-  description: 'Apply to universities in Saudi Arabia and UAE from CIS countries. Document translation, application submission, full support. Al Qasimia, IUM, KSU, KAU. From $39.',
+  description: 'Apply to universities in Saudi Arabia and UAE from CIS countries. Document translation, application submission, full support. Al Qasimia, IUM, KSU, KAU. From $79.',
   keywords: ['study in saudi arabia', 'university admission saudi arabia', 'apply saudi arabia university', 'study in uae', 'saudi arabia scholarship', 'al qasimia university apply', 'islamic university madinah'],
   alternates: {
     canonical: 'https://tarjumanedu.com/study-in-saudi-arabia',
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Study in Saudi Arabia — Tarjuman Edu',
-    description: 'University admission help for CIS students. Document translation, application, guidance. From $39.',
+    description: 'University admission help for CIS students. Document translation, application, guidance. From $79.',
     url: 'https://tarjumanedu.com/study-in-saudi-arabia',
   },
 }
@@ -94,11 +94,10 @@ export default function Page() {
 
           <section className="bg-white rounded-2xl border border-border p-6">
             <h2 className="text-xl font-bold text-ink mb-4">Pricing</h2>
-            <div className="grid grid-cols-3 gap-4 mb-5">
+            <div className="grid grid-cols-2 gap-4 mb-5">
               {[
-                { name: 'Submission', price: '$39', desc: 'Documents only' },
-                { name: 'Standard', price: '$69', desc: 'Translation + submission' },
-                { name: 'VIP', price: '$99', desc: 'Full support' },
+                { name: 'Standard', price: '$79', desc: 'Translation + submission' },
+                { name: 'VIP', price: '$99', desc: 'Same, without the queue' },
               ].map(t => (
                 <div key={t.name} className="text-center p-3 bg-[#F7F8FA] rounded-xl">
                   <p className="font-bold text-ink">{t.name}</p>

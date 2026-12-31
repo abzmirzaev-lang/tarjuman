@@ -12,8 +12,11 @@ import {
 import Link from 'next/link'
 import { Navbar } from '@/components/layout/Navbar'
 import { PACKAGES } from '@/types'
-import type { AppLanguage, ServicePackage } from '@/types'
+import type { AppLanguage } from '@/types'
+import { PRICE_RUB } from '@/lib/pricing'
 import { cn } from '@/lib/utils'
+
+type ActivePackage = 'STANDARD' | 'VIP'
 
 /* ─── Feature definitions ────────────────────────────────────────────────── */
 type Cell = true | false | string
@@ -21,35 +24,29 @@ type Cell = true | false | string
 interface Feature {
   icon: React.ElementType
   ru: string; uz: string; en: string
-  basic: Cell; standard: Cell; vip: Cell
+  standard: Cell; vip: Cell
   highlight?: boolean
 }
 
 const FEATURES: Feature[] = [
-  { icon: FileText,     ru: 'Подача документов',          uz: 'Hujjat topshirish',       en: 'Document submission',       basic: true,      standard: true,      vip: true },
-  { icon: Languages,    ru: 'Перевод на арабский',        uz: 'Arabchaga tarjima',        en: 'Arabic translation',        basic: false,     standard: true,      vip: true,    highlight: true },
-  { icon: BadgeCheck,   ru: 'Проверка документов',        uz: "Hujjatlarni tekshirish",   en: 'Document review',           basic: false,     standard: true,      vip: true },
-  { icon: Clock,        ru: 'Срок подачи',                uz: 'Topshirish muddati',       en: 'Submission time',           basic: '48 ч',    standard: '1–3 дня', vip: '12–24 ч', highlight: true },
-  { icon: Bell,         ru: 'Telegram-уведомления',       uz: 'Telegram bildirish',       en: 'Telegram notifications',    basic: true,      standard: true,      vip: true },
-  { icon: Zap,          ru: 'Онлайн-трекинг статуса',    uz: 'Onlayn holat kuzatuvi',    en: 'Online status tracking',    basic: true,      standard: true,      vip: true },
-  { icon: HeartHandshake, ru: 'Поддержка после зачисления', uz: 'Qabul keyin yordam',    en: 'Post-enrollment support',   basic: false,     standard: true,      vip: true },
-  { icon: Crown,        ru: 'Приоритетная обработка',     uz: "Ustuvor ko'rib chiqish",   en: 'Priority processing',       basic: false,     standard: false,     vip: true,    highlight: true },
-  { icon: Users,        ru: 'Персональный менеджер',      uz: 'Shaxsiy menejer',          en: 'Personal manager',          basic: false,     standard: false,     vip: true },
-  { icon: MessageCircle, ru: 'Безлимитный чат',           uz: 'Cheksiz chat',             en: 'Unlimited chat',            basic: false,     standard: false,     vip: true },
+  { icon: FileText,     ru: 'Подача документов',          uz: 'Hujjat topshirish',       en: 'Document submission',       standard: true,      vip: true },
+  { icon: Languages,    ru: 'Перевод на арабский',        uz: 'Arabchaga tarjima',        en: 'Arabic translation',        standard: true,      vip: true,    highlight: true },
+  { icon: BadgeCheck,   ru: 'Проверка документов',        uz: "Hujjatlarni tekshirish",   en: 'Document review',           standard: true,      vip: true },
+  { icon: Clock,        ru: 'Срок подачи',                uz: 'Topshirish muddati',       en: 'Submission time',           standard: '1–3 дня', vip: '1–3 дня, без очереди', highlight: true },
+  { icon: Bell,         ru: 'Telegram-уведомления',       uz: 'Telegram bildirish',       en: 'Telegram notifications',    standard: true,      vip: true },
+  { icon: Zap,          ru: 'Онлайн-трекинг статуса',    uz: 'Onlayn holat kuzatuvi',    en: 'Online status tracking',    standard: true,      vip: true },
+  { icon: HeartHandshake, ru: 'Поддержка после зачисления', uz: 'Qabul keyin yordam',    en: 'Post-enrollment support',   standard: true,      vip: true },
+  { icon: Crown,        ru: 'Приоритетная обработка',     uz: "Ustuvor ko'rib chiqish",   en: 'Priority processing',       standard: false,     vip: true,    highlight: true },
+  { icon: Users,        ru: 'Персональный менеджер',      uz: 'Shaxsiy menejer',          en: 'Personal manager',          standard: false,     vip: true },
+  { icon: MessageCircle, ru: 'Безлимитный чат',           uz: 'Cheksiz chat',             en: 'Unlimited chat',            standard: false,     vip: true },
 ]
 
-const PLANS: { key: ServicePackage; popular: boolean; icon: React.ElementType; gradient: string; accentBg: string }[] = [
-  { key: 'SUBMISSION', popular: false, icon: FileText,  gradient: 'from-slate-700 to-slate-900',  accentBg: 'bg-slate-50' },
+const PLANS: { key: ActivePackage; popular: boolean; icon: React.ElementType; gradient: string; accentBg: string }[] = [
   { key: 'STANDARD',   popular: true,  icon: Sparkles,  gradient: 'from-brand-500 to-brand-700',  accentBg: 'bg-brand-50' },
   { key: 'VIP',        popular: false, icon: Crown,     gradient: 'from-amber-500 to-orange-600', accentBg: 'bg-amber-50' },
 ]
 
-const PLAN_FEATURES: Record<ServicePackage, { icon: React.ElementType; ru: string; en: string; uz: string }[]> = {
-  SUBMISSION: [
-    { icon: FileText,      ru: 'Подача готового пакета',       en: 'Ready package submission',      uz: 'Tayyor paketni topshirish' },
-    { icon: Zap,           ru: 'Онлайн-трекинг статуса',       en: 'Online status tracking',        uz: 'Onlayn holat kuzatuvi' },
-    { icon: Bell,          ru: 'Telegram-уведомления',         en: 'Telegram notifications',        uz: 'Telegram bildirishnomalar' },
-  ],
+const PLAN_FEATURES: Record<ActivePackage, { icon: React.ElementType; ru: string; en: string; uz: string }[]> = {
   STANDARD: [
     { icon: Languages,     ru: 'Перевод на арабский',          en: 'Arabic translation',            uz: 'Arabchaga tarjima' },
     { icon: BadgeCheck,    ru: 'Проверка всех документов',     en: 'Full document review',          uz: "Barcha hujjatlarni tekshirish" },
@@ -61,7 +58,7 @@ const PLAN_FEATURES: Record<ServicePackage, { icon: React.ElementType; ru: strin
   VIP: [
     { icon: Crown,         ru: 'Приоритетная обработка',       en: 'Priority processing',           uz: "Ustuvor ko'rib chiqish" },
     { icon: Languages,     ru: 'Перевод на арабский',          en: 'Arabic translation',            uz: 'Arabchaga tarjima' },
-    { icon: Clock,         ru: 'Подача за 12–24 часа',         en: 'Submission in 12–24 hours',     uz: '12–24 soat ichida topshirish' },
+    { icon: Clock,         ru: 'Подача без очереди, 1–3 дня',         en: 'No-queue submission, 1–3 days',     uz: 'Navbatsiz topshirish, 1–3 kun' },
     { icon: Users,         ru: 'Персональный менеджер',        en: 'Personal manager',              uz: 'Shaxsiy menejer' },
     { icon: MessageCircle, ru: 'Безлимитный чат 24/7',         en: 'Unlimited chat 24/7',           uz: 'Cheksiz chat 24/7' },
     { icon: HeartHandshake, ru: 'Сопровождение до визы',       en: 'Support until visa',            uz: 'Vizagacha yordam' },
@@ -104,7 +101,7 @@ export default function PricingPage() {
     consult: tr({ ru: 'Бесплатная консультация', en: 'Free consultation', uz: 'Bepul maslahat' }),
   }
 
-  const planName = (key: ServicePackage) =>
+  const planName = (key: ActivePackage) =>
     L === 'ru' ? PACKAGES[key].name_ru : L === 'uz' ? PACKAGES[key].name_uz : PACKAGES[key].name_en
 
   return (
@@ -145,7 +142,7 @@ export default function PricingPage() {
         <div className="max-w-6xl mx-auto px-4 py-12 space-y-8">
 
           {/* ── PRICING CARDS ──────────────────────────────────────────── */}
-          <div className="grid sm:grid-cols-3 gap-5 items-start">
+          <div className="grid sm:grid-cols-2 gap-5 items-start max-w-3xl mx-auto">
             {PLANS.map(({ key, popular, icon: Icon, gradient, accentBg }, i) => {
               const pkg   = PACKAGES[key]
               const feats = PLAN_FEATURES[key]
@@ -190,12 +187,8 @@ export default function PricingPage() {
                       <span className={cn('text-5xl font-black', popular ? 'text-white' : 'text-ink')}>${pkg.priceUSD}</span>
                       <span className={cn('text-sm ml-2', popular ? 'text-white/50' : 'text-muted')}>{ui.perApp}</span>
                     </div>
+                    <p className={cn('text-sm', popular ? 'text-white/50' : 'text-muted')}>{PRICE_RUB[key]}</p>
 
-                    {key === 'SUBMISSION' && (
-                      <p className={cn('text-xs mt-0.5', popular ? 'text-white/40' : 'text-muted')}>
-                        {tr({ ru: 'Вы переводите сами', en: 'You translate yourself', uz: 'O\'zingiz tarjima qilasiz' })}
-                      </p>
-                    )}
 
                     {/* Feature list */}
                     <ul className="mt-6 space-y-2.5">
@@ -265,7 +258,7 @@ export default function PricingPage() {
                         </td>
                         {PLANS.map(({ key, popular }) => (
                           <td key={key} className="px-4 py-3.5 text-center">
-                            <Cell value={feat[({ SUBMISSION: 'basic', STANDARD: 'standard', VIP: 'vip' } as const)[key as 'SUBMISSION' | 'STANDARD' | 'VIP']]} isPopular={popular} />
+                            <Cell value={key === 'VIP' ? feat.vip : feat.standard} isPopular={popular} />
                           </td>
                         ))}
                       </tr>

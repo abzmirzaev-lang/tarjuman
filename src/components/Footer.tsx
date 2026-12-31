@@ -145,7 +145,7 @@ export default function Footer() {
               </li>
               <li>
                 <a
-                  href="https://wa.me/966574958717"
+                  href="https://wa.me/966597703132"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2.5 text-sm text-white/60 hover:text-white transition-colors duration-150 group"

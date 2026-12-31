@@ -9,6 +9,7 @@ import {
 import { toast } from 'sonner'
 import { useLanguage } from '@/hooks/useLanguage'
 import type { AppLanguage } from '@/types'
+import { getManagerRef } from '@/lib/managerRef'
 import { cn } from '@/lib/utils'
 import {
   DOHA_SCHOOL, SPOKEN_LANGUAGES, PARENT_LANGUAGES, LANGUAGE_LEVELS, TARGET_LEVELS,
@@ -226,6 +227,7 @@ export default function ApplyDohaPage() {
           parent_languages: parentLangs,
           lang,
           website: honeypot,
+          ref: getManagerRef(),
         }),
       })
       if (!res.ok) {

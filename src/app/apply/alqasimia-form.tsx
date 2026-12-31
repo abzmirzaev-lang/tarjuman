@@ -8,6 +8,7 @@ import {
 import { supabase } from '@/lib/supabase/client'
 import type { AppLanguage } from '@/types'
 import { SAUDI_PACKAGES, SAUDI_FEATURES } from '@/lib/saudiPackages'
+import { getManagerRef } from '@/lib/managerRef'
 import { cn } from '@/lib/utils'
 import { BACHELOR_PROGRAMS, MASTER_PROGRAMS, type Program } from '@/lib/qasimiaPrograms'
 import { toast } from 'sonner'
@@ -198,6 +199,7 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
           package: pkg,
           lang,
           website: honeypot,
+          ref: getManagerRef(),
         }),
       })
       const json = await res.json().catch(() => ({}))
@@ -491,9 +493,9 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
                   [
                     t('Отсутствие возврата средств.', 'Pul qaytarilmaydi.', 'No refunds.'),
                     t(
-                      'После оплаты и начала оказания услуги денежные средства возврату не подлежат.',
-                      'To\'lov qilingandan va xizmat ko\'rsatish boshlangandan so\'ng pul qaytarilmaydi.',
-                      'Once payment is made and the service has started, the funds are non-refundable.'
+                      'После оплаты денежные средства возврату не подлежат.',
+                      'To\'lovdan so\'ng pul qaytarilmaydi.',
+                      'Funds are non-refundable after payment.'
                     ),
                   ],
                   [

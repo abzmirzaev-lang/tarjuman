@@ -3,7 +3,7 @@ import Link from 'next/link'
 
 export const metadata: Metadata = {
   title: 'Как поступить в университет Саудовской Аравии — Tarjuman Edu',
-  description: 'Пошаговая инструкция как поступить в университет Саудовской Аравии из СНГ. Документы, сроки, стоимость. Al Qasimia, IUM, KSU, KAU. Помощь Tarjuman Edu от $39.',
+  description: 'Пошаговая инструкция как поступить в университет Саудовской Аравии из СНГ. Документы, сроки, стоимость. Al Qasimia, IUM, KSU, KAU. Помощь Tarjuman Edu от $79.',
   keywords: ['поступить в Саудовскую Аравию', 'как поступить в университет Саудовской Аравии', 'поступление в Саудию', 'документы для поступления Саудовская Аравия', 'учёба в Саудовской Аравии'],
   alternates: {
     canonical: 'https://tarjumanedu.com/postupit-v-saudovskuyu-araviyu',
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Как поступить в университет Саудовской Аравии',
-    description: 'Пошаговая инструкция. Документы, сроки, стоимость. Tarjuman Edu помогает с $39.',
+    description: 'Пошаговая инструкция. Документы, сроки, стоимость. Tarjuman Edu помогает с $79.',
     url: 'https://tarjumanedu.com/postupit-v-saudovskuyu-araviyu',
   },
 }
@@ -88,11 +88,10 @@ export default function Page() {
           <section className="bg-white rounded-2xl border border-border p-6">
             <h2 className="text-xl font-bold text-ink mb-2">Сколько это стоит?</h2>
             <p className="text-muted mb-4">Тарифы Tarjuman Edu:</p>
-            <div className="grid grid-cols-3 gap-4 mb-5">
+            <div className="grid grid-cols-2 gap-4 mb-5">
               {[
-                { name: 'Подача', price: '$39', desc: 'Только документы' },
-                { name: 'Стандарт', price: '$69', desc: 'Перевод + подача' },
-                { name: 'VIP', price: '$99', desc: 'Полное сопровождение' },
+                { name: 'Стандарт', price: '$79', desc: 'Перевод + подача' },
+                { name: 'VIP', price: '$99', desc: 'То же, но без очереди' },
               ].map(t => (
                 <div key={t.name} className="text-center p-3 bg-[#F7F8FA] rounded-xl">
                   <p className="font-bold text-ink">{t.name}</p>

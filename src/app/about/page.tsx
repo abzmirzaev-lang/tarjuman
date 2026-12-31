@@ -39,9 +39,9 @@ const VALUES = [
     icon: Zap,
     color: 'from-amber-500 to-orange-500',
     bg: 'bg-amber-50',
-    ru: { t: 'Скорость', b: 'VIP-заявки за 12–24 часа, стандартные за 1–3 дня. Дедлайны — наша ответственность, не ваш стресс.' },
-    en: { t: 'Speed', b: 'VIP applications in 12–24 hours, standard in 1–3 days. Deadlines are our responsibility, not your stress.' },
-    uz: { t: 'Tezlik', b: 'VIP arizalar 12–24 soat, standart 1–3 kun ichida. Muddatlar — bizning mas\'uliyatimiz, sizning stressingiz emas.' },
+    ru: { t: 'Скорость', b: 'Перевод и подача за 1–3 рабочих дня, VIP-заявки без очереди. Дедлайны — наша ответственность, не ваш стресс.' },
+    en: { t: 'Speed', b: 'Translation and submission in 1–3 business days, VIP applications without the queue. Deadlines are our responsibility, not your stress.' },
+    uz: { t: 'Tezlik', b: 'Tarjima va topshirish 1–3 ish kunida, VIP arizalar navbatsiz. Muddatlar — bizning mas\'uliyatimiz, sizning stressingiz emas.' },
   },
   {
     icon: Shield,
@@ -66,7 +66,7 @@ const PROCESS = [
   { n: '01', icon: BookOpen, ru: { t: 'Вы оставляете заявку', b: 'Заполняете форму за 5 минут и загружаете документы прямо в личный кабинет.' }, en: { t: 'You apply', b: 'Fill out the form in 5 minutes and upload documents directly to your dashboard.' }, uz: { t: 'Ariza berasiz', b: '5 daqiqada formani to\'ldirasiz va hujjatlarni shaxsiy kabinetga yuklab qo\'yasiz.' } },
   { n: '02', icon: CheckCircle2, ru: { t: 'Мы проверяем документы', b: 'Каждый документ проходит проверку на соответствие требованиям вашего университета.' }, en: { t: 'We review documents', b: 'Every document is checked against your target university\'s requirements.' }, uz: { t: 'Hujjatlarni tekshiramiz', b: 'Har bir hujjat universitetingiz talablariga muvofiqligini tekshiramiz.' } },
   { n: '03', icon: Globe2, ru: { t: 'Переводим и оформляем', b: 'Профессиональные переводчики переводят документы на арабский. Проверяем всё ещё раз.' }, en: { t: 'We translate', b: 'Professional translators translate documents into Arabic. We verify everything once more.' }, uz: { t: 'Tarjima qilamiz', b: 'Professional tarjimonlar hujjatlarni arabchaga tarjima qiladi. Hamma narsani yana bir bor tekshiramiz.' } },
-  { n: '04', icon: Zap, ru: { t: 'Подаём заявку', b: 'Направляем полный пакет в университет в установленные сроки — 12–48 часов в зависимости от пакета.' }, en: { t: 'We submit', b: 'We send the complete package to the university on schedule — 12–48 hours depending on your plan.' }, uz: { t: 'Ariza topshiramiz', b: 'To\'liq paketni belgilangan muddatda universitetga yuboramiz — paketga qarab 12–48 soat.' } },
+  { n: '04', icon: Zap, ru: { t: 'Подаём заявку', b: 'Направляем полный пакет в университет в установленные сроки — 1–3 рабочих дня.' }, en: { t: 'We submit', b: 'We send the complete package to the university on schedule — 1–3 business days.' }, uz: { t: 'Ariza topshiramiz', b: 'To\'liq paketni belgilangan muddatda universitetga yuboramiz — 1–3 ish kuni.' } },
   { n: '05', icon: Star, ru: { t: 'Вы получаете оффер', b: 'Сопровождаем до официального письма о зачислении. Telegram-уведомления на каждом шаге.' }, en: { t: 'You get the offer', b: 'We support you until the official admission letter. Telegram notifications at every step.' }, uz: { t: 'Taklif olasiz', b: 'Rasmiy qabul xatigacha yordam beramiz. Har bosqichda Telegram bildirishnomasi.' } },
 ]
 

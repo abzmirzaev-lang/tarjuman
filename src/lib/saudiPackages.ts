@@ -1,7 +1,7 @@
 /**
  * TARJUMAN — Saudi Arabia anketa: service package catalogue
  *
- * Single source of truth for names/prices/descriptions of the 3 packages
+ * Single source of truth for names/prices/descriptions of the packages
  * offered on the Saudi Arabia anketa (/apply-saudi). Both the package-picker
  * UI and the /api/apply-saudi route import from here — the price is never
  * hardcoded in more than one place.
@@ -75,4 +75,5 @@ export const SAUDI_PACKAGES: Record<SaudiPackageId, SaudiPackage> = {
   },
 }
 
-export const SAUDI_PACKAGE_IDS: SaudiPackageId[] = ['SUPPORT', 'STANDARD', 'VIP']
+// SUPPORT is no longer sold; it stays in SAUDI_PACKAGES so old applications still show correctly.
+export const SAUDI_PACKAGE_IDS: SaudiPackageId[] = ['STANDARD', 'VIP']

@@ -6,14 +6,15 @@ import { PACKAGES } from '@/types'
  * Сами значения берутся из PACKAGES в types/index.ts — менять только там.
  */
 export const PRICES = {
-  SUBMISSION: PACKAGES.SUBMISSION.priceUSD,  // 39
-  STANDARD:   PACKAGES.STANDARD.priceUSD,   // 69
-  VIP:        PACKAGES.VIP.priceUSD,        // 99
+  STANDARD: PACKAGES.STANDARD.priceUSD,
+  VIP:      PACKAGES.VIP.priceUSD,
 } as const
 
-/** Форматированные строки вида "$39" для вставки в тексты и schema.org */
+/** Цена в рублях, показывается на /pricing рядом с долларами */
+export const PRICE_RUB = { STANDARD: '7 500 ₽', VIP: '9 500 ₽' } as const
+
+/** Форматированные строки вида "$79" для вставки в тексты и schema.org */
 export const PRICE_STR = {
-  SUBMISSION: `$${PACKAGES.SUBMISSION.priceUSD}`,  // '$39'
-  STANDARD:   `$${PACKAGES.STANDARD.priceUSD}`,   // '$69'
-  VIP:        `$${PACKAGES.VIP.priceUSD}`,         // '$99'
+  STANDARD: `$${PRICES.STANDARD}`,
+  VIP:      `$${PRICES.VIP}`,
 } as const
