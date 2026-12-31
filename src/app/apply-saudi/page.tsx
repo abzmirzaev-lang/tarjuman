@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useLanguage } from '@/hooks/useLanguage'
+import { getManagerRef } from '@/lib/managerRef'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import { SAUDI_PACKAGES, SAUDI_PACKAGE_IDS, SAUDI_FEATURES, SaudiPackageId } from '@/lib/saudiPackages'
@@ -156,6 +157,7 @@ export default function ApplySaudiPage() {
           desired_programs: desiredPrograms.trim(),
           service_package: pkg,
           lang,
+          ref: getManagerRef(),
         }),
       })
       const data = await res.json()

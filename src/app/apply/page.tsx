@@ -11,6 +11,7 @@ import { Button, Input, Select } from '@/components/ui'
 import { PACKAGES, DOCUMENT_LABELS } from '@/types'
 import type { AppLanguage, ServicePackage, DocumentType, UniversityRow } from '@/types'
 import { translations } from '@/i18n'
+import { getManagerRef } from '@/lib/managerRef'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import { v4 as uuidv4 } from 'uuid'
@@ -301,6 +302,7 @@ function ApplyContent() {
           education_level: form.education_level,
           university_name: selectedFaculties[0]?.university_name || universityId || undefined,
           notes:           comment || undefined,
+          ref:             getManagerRef(),
         }),
       })
       if (!res.ok) throw new Error('Server error')
@@ -352,7 +354,7 @@ function ApplyContent() {
       fetch('/api/notifications/new-application', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ applicationId: app.id }),
+        body: JSON.stringify({ applicationId: app.id, ref: getManagerRef() }),
       }).catch(() => {})
 
       // Upload documents

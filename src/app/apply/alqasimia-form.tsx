@@ -8,6 +8,7 @@ import {
 import { supabase } from '@/lib/supabase/client'
 import type { AppLanguage } from '@/types'
 import { SAUDI_PACKAGES, SAUDI_FEATURES } from '@/lib/saudiPackages'
+import { getManagerRef } from '@/lib/managerRef'
 import { cn } from '@/lib/utils'
 import { BACHELOR_PROGRAMS, MASTER_PROGRAMS, type Program } from '@/lib/qasimiaPrograms'
 import { toast } from 'sonner'
@@ -198,6 +199,7 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
           package: pkg,
           lang,
           website: honeypot,
+          ref: getManagerRef(),
         }),
       })
       const json = await res.json().catch(() => ({}))

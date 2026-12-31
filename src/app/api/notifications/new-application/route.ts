@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { sendTelegram } from '@/lib/telegram'
+import { notifyManager } from '@/lib/managerNotify'
+import { PACKAGES } from '@/types'
+import type { ServicePackage } from '@/types'
 
 function getSupabase() {
   return createClient(
@@ -21,7 +24,7 @@ const notifiedIds = new Map<string, number>()
 export async function POST(req: NextRequest) {
   const supabase = getSupabase()
   try {
-    const { applicationId } = await req.json()
+    const { applicationId, ref } = await req.json()
     if (!applicationId) return NextResponse.json({ error: 'Missing applicationId' }, { status: 400 })
 
     // Dedup check — skip if already notified within 10 minutes
@@ -102,6 +105,12 @@ export async function POST(req: NextRequest) {
       undefined,
       process.env.TELEGRAM_ADMIN_CHAT_ID
     ).catch(console.error)
+
+    await notifyManager({
+      id: app.id, form: 'general', package: app.service_package,
+      price: extraPrice ?? PACKAGES[app.service_package as ServicePackage]?.priceUSD ?? null,
+      name: app.full_name ?? '', telegram: app.telegram, ref,
+    })
 
     return NextResponse.json({ ok: true })
   } catch (err: any) {

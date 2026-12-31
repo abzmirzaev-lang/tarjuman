@@ -5,6 +5,7 @@ import TelegramButton from '@/components/TelegramButton'
 import Footer from '@/components/Footer'
 
 import { PRICES } from '@/lib/pricing'
+import { ManagerRefCapture } from '@/components/ManagerRefCapture'
 
 const APP_URL = 'https://tarjumanedu.com'
 
@@ -224,6 +225,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <Toaster position="top-right" richColors />
         <TelegramButton />
+        <ManagerRefCapture />
       </body>
     </html>
   )

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { notifyAdmin } from '@/lib/telegram'
+import { notifyManager } from '@/lib/managerNotify'
 import { SAUDI_PACKAGES, SaudiPackageId } from '@/lib/saudiPackages'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -28,6 +29,7 @@ export async function POST(req: NextRequest) {
       desired_programs,
       service_package,
       lang,
+      ref,
     } = body ?? {}
 
     // ── Validation ──────────────────────────────────────────────
@@ -104,6 +106,8 @@ export async function POST(req: NextRequest) {
       `ID: ${app.id.slice(0, 8)}\n\n` +
       `https://tarjumanedu.com/admin`
     ).catch(console.error)
+
+    await notifyManager({ id: app.id, form: 'saudi', package: pkg.id, price: pkg.priceUSD, name: app.full_name, ref })
 
     return NextResponse.json({ ok: true, id: app.id })
   } catch (err: any) {

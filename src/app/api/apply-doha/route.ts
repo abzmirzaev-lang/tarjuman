@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { notifyAdmin } from '@/lib/telegram'
+import { notifyManager } from '@/lib/managerNotify'
 import {
   DOHA_COUNTRY, DOHA_SCHOOL, SPOKEN_LANGUAGES, PARENT_LANGUAGES, LANGUAGE_LEVELS,
   TARGET_LEVELS, QURAN_LEVELS, MAX_SIBLINGS, MAX_BIRTH_ORDER, DOHA_PRICE_USD, findOpt,
@@ -171,6 +172,8 @@ export async function POST(req: NextRequest) {
       `ID: ${app.id.slice(0, 8)}\n\n` +
       `https://tarjumanedu.com/admin/doha`
     ).catch(console.error)
+
+    await notifyManager({ id: app.id, form: 'doha', package: pkg, price, name: f.full_name as string, ref: body.ref })
 
     return NextResponse.json({ ok: true, id: app.id })
   } catch (err) {
