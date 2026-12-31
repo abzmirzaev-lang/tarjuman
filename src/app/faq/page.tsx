@@ -62,10 +62,10 @@ const FAQ_RU: FAQCategory[] = [
   {
     id: 'refunds', icon: ShieldCheck, title: 'Возврат и гарантии',
     items: [
-      { q: 'Можно ли вернуть деньги?', a: 'Да. Если мы ещё не приступили к работе — возврат 100%. Если перевод документов выполнен, но заявка ещё не подана — возврат 50%. После подачи заявки в университет возврат не предусмотрен, так как работа выполнена в полном объёме. Подробнее — в Политике возврата.' },
+      { q: 'Можно ли вернуть деньги?', a: 'Нет. После оплаты денежные средства не возвращаются, поэтому задайте нам все вопросы до оплаты. Подробнее — в Политике возврата.' },
       { q: 'Гарантируете ли вы зачисление?', a: 'Нет. Tarjuman Edu оказывает консультационные, переводческие и организационные услуги. Решение о зачислении принимается университетом. Мы делаем всё возможное для качественной подготовки вашего пакета документов, однако итоговое решение остаётся за приёмной комиссией вуза.' },
       { q: 'Что если университет отказал?', a: 'Отказ — не конец. Мы анализируем причину отказа, при необходимости помогаем усилить пакет документов (дополнительные справки, улучшение мотивационного письма) и подаём повторно или в альтернативный университет. Первая повторная подача — бесплатно.' },
-      { q: 'Что если я передумал поступать?', a: 'Свяжитесь с нашим менеджером как можно раньше. Если работа ещё не началась — возврат полной суммы. Мы понимаем, что обстоятельства меняются, и подходим к каждому случаю индивидуально.' },
+      { q: 'Что если я передумал поступать?', a: 'Сообщите об этом нашему менеджеру. Если вы уже оплатили услуги, деньги не возвращаются.' },
     ],
   },
 ]
@@ -119,10 +119,10 @@ const FAQ_EN: FAQCategory[] = [
   {
     id: 'refunds', icon: ShieldCheck, title: 'Refunds & Guarantees',
     items: [
-      { q: 'Can I get a refund?', a: 'Yes. If we have not yet started work — 100% refund. If documents have been translated but the application has not been submitted — 50% refund. After the application is submitted to the university no refund is available as the work has been fully completed. See the Refund Policy for details.' },
+      { q: 'Can I get a refund?', a: 'No. Funds are not refunded after payment, so please ask us all your questions before you pay. See the Refund Policy for details.' },
       { q: 'Do you guarantee admission?', a: 'No. Tarjuman Edu provides consulting, translation and organizational services. The admission decision is made by the university. We do everything possible to prepare a quality document package, but the final decision rests with the university admissions office.' },
       { q: 'What if the university rejects my application?', a: 'Rejection is not the end. We analyze the reason for rejection, help strengthen the document package if needed (additional certificates, improved motivation letter) and resubmit or apply to an alternative university. The first resubmission is free.' },
-      { q: 'What if I change my mind about applying?', a: 'Contact our manager as soon as possible. If work has not yet started — full refund. We understand that circumstances change and approach each case individually.' },
+      { q: 'What if I change my mind about applying?', a: 'Let our manager know. If you have already paid, the payment is not refunded.' },
     ],
   },
 ]
@@ -176,10 +176,10 @@ const FAQ_UZ: FAQCategory[] = [
   {
     id: 'refunds', icon: ShieldCheck, title: "Qaytarish va kafolatlar",
     items: [
-      { q: "Pulni qaytarib olish mumkinmi?", a: "Ha. Agar biz hali ishni boshlamagan bo'lsak — 100% qaytarish. Agar hujjatlar tarjima qilingan, lekin ariza hali topshirilmagan bo'lsa — 50% qaytarish. Ariza universitetga topshirilgandan so'ng ish to'liq bajarilganligi sababli qaytarish ko'zda tutilmagan. Batafsil — Qaytarish siyosatida." },
+      { q: "Pulni qaytarib olish mumkinmi?", a: "Yo'q. To'lovdan so'ng pul qaytarilmaydi, shuning uchun barcha savollaringizni to'lovdan oldin bering. Batafsil — Qaytarish siyosatida." },
       { q: "Qabul bo'lishini kafolatlaysizmi?", a: "Yo'q. Tarjuman Edu konsultatsiya, tarjima va tashkiliy xizmatlar ko'rsatadi. Qabul qarori universitet tomonidan qabul qilinadi. Biz hujjatlar paketini sifatli tayyorlash uchun hamma narsani qilamiz, biroq yakuniy qaror universitetning qabul komissiyasida qoladi." },
       { q: "Universitet rad etsa nima bo'ladi?", a: "Rad etish — bu oxiri emas. Biz rad etish sababini tahlil qilamiz, kerak bo'lsa hujjatlar paketini kuchaytirashga yordam beramiz (qo'shimcha ma'lumotnomalar, motivatsiya xatini yaxshilash) va qayta topshiramiz yoki muqobil universitetga murojaat qilamiz. Birinchi qayta topshirish — bepul." },
-      { q: "O'qishdan voz kechsam nima bo'ladi?", a: "Menejerimiz bilan imkon qadar tezroq bog'laning. Agar ish hali boshlanmagan bo'lsa — to'liq summani qaytarish. Biz sharoitlar o'zgarishini tushunamiz va har bir holga individual yondashamiz." },
+      { q: "O'qishdan voz kechsam nima bo'ladi?", a: "Bu haqda menejerimizga xabar bering. Agar xizmat uchun to'lab bo'lgan bo'lsangiz, pul qaytarilmaydi." },
     ],
   },
 ]
