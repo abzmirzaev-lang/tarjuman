@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { notifyAdmin } from '@/lib/telegram'
 import { notifyManager } from '@/lib/managerNotify'
-import { SAUDI_PACKAGES, SaudiPackageId } from '@/lib/saudiPackages'
+import { SAUDI_PACKAGES, SAUDI_PACKAGE_IDS, SaudiPackageId } from '@/lib/saudiPackages'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE_RE = /^\+[1-9]\d{7,14}$/ // international format, e.g. +998901234567
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
     }
     const cleanedDesiredPrograms = desired_programs.trim().slice(0, 4000)
 
-    if (!service_package || !(service_package in SAUDI_PACKAGES)) {
+    if (!service_package || !SAUDI_PACKAGE_IDS.includes(service_package)) {
       return NextResponse.json({ error: 'invalid_package' }, { status: 400 })
     }
     const pkg = SAUDI_PACKAGES[service_package as SaudiPackageId] // price always resolved server-side

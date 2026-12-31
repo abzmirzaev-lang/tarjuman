@@ -16,7 +16,8 @@ export async function POST(req: NextRequest) {
     }
 
     const countryLabel = country === 'SA' ? '🇸🇦 Саудовская Аравия' : country === 'AE' ? '🇦🇪 ОАЭ' : country
-    const pkgLabel: Record<string, string> = { SUBMISSION: 'Базовый — $39', STANDARD: 'Стандарт — $69', VIP: 'VIP — $99' }
+    const p = PACKAGES[pkg as ServicePackage]
+    const pkgLabel = p ? `${p.name_ru} — $${p.priceUSD}` : pkg
 
     const msg =
       `🌐 Новая заявка (гость)\n\n` +
@@ -26,13 +27,13 @@ export async function POST(req: NextRequest) {
       `Страна: ${countryLabel}\n` +
       `Образование: ${education_level || '—'}\n` +
       `Университет: ${university_name || '—'}\n` +
-      `Тариф: ${pkgLabel[pkg] || pkg}\n` +
+      `Тариф: ${pkgLabel}\n` +
       `Заметки: ${notes || '—'}\n\n` +
       `Без аккаунта — свяжитесь вручную`
 
     await sendTelegram(msg, undefined, ADMIN_CHAT)
     await notifyManager({
-      id: null, form: 'general', package: String(pkg), price: PACKAGES[pkg as ServicePackage]?.priceUSD ?? null,
+      id: null, form: 'general', package: String(pkg), price: p?.priceUSD ?? null,
       name: String(full_name), telegram, ref,
     })
 

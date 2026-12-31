@@ -12,12 +12,6 @@ function getSupabase() {
   )
 }
 
-const PKG_LABEL: Record<string, string> = {
-  SUBMISSION: 'Базовый — $39',
-  STANDARD:   'Стандарт — $69',
-  VIP:        'VIP — $99',
-}
-
 // In-memory dedup: prevent sending the same notification twice within 10 minutes
 const notifiedIds = new Map<string, number>()
 
@@ -63,9 +57,10 @@ export async function POST(req: NextRequest) {
 
     // Al Qasimia anketa stores its own price (Standard $79 / VIP $99)
     const extraPrice = (app as any).extra_data?.package_price_usd
+    const p = PACKAGES[app.service_package as ServicePackage]
     const pkgLabel = extraPrice
       ? `${app.service_package === 'VIP' ? 'VIP' : 'Standard'} — $${extraPrice}`
-      : (PKG_LABEL[app.service_package] || app.service_package)
+      : (p ? `${p.name_ru} — $${p.priceUSD}` : app.service_package)
 
     const countryLabel = app.country === 'SA' ? '🇸🇦 Саудовская Аравия' : '🇦🇪 ОАЭ'
 
@@ -108,7 +103,7 @@ export async function POST(req: NextRequest) {
 
     await notifyManager({
       id: app.id, form: 'general', package: app.service_package,
-      price: extraPrice ?? PACKAGES[app.service_package as ServicePackage]?.priceUSD ?? null,
+      price: extraPrice ?? p?.priceUSD ?? null,
       name: app.full_name ?? '', telegram: app.telegram, ref,
     })
 

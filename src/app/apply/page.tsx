@@ -8,7 +8,7 @@ import { CheckCircle2, Upload, X, FileText, AlertCircle, ChevronRight, ChevronLe
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase/client'
 import { Button, Input, Select } from '@/components/ui'
-import { PACKAGES, DOCUMENT_LABELS } from '@/types'
+import { PACKAGES, ACTIVE_PACKAGES, DOCUMENT_LABELS } from '@/types'
 import type { AppLanguage, ServicePackage, DocumentType, UniversityRow } from '@/types'
 import { translations } from '@/i18n'
 import { getManagerRef } from '@/lib/managerRef'
@@ -154,7 +154,7 @@ function ApplyContent() {
 
   const [docs, setDocs] = useState<Record<DocumentType, UploadedDoc | undefined>>({} as any)
   const [pkg,  setPkg]  = useState<ServicePackage>(
-    (searchParams.get('package') as ServicePackage) || 'STANDARD'
+    searchParams.get('package') === 'VIP' ? 'VIP' : 'STANDARD'
   )
 
   // Comment modal
@@ -172,7 +172,7 @@ function ApplyContent() {
         if (draft.form)             setForm(draft.form)
         if (draft.selectedCountry)  { setSelectedCountry(draft.selectedCountry); if (draft.step) setStep(draft.step) }
         if (draft.selectedFaculties) setSelectedFaculties(draft.selectedFaculties)
-        if (draft.pkg)              setPkg(draft.pkg)
+        if (draft.pkg)              setPkg(draft.pkg === 'VIP' ? 'VIP' : 'STANDARD')
         if (draft.comment)          setComment(draft.comment)
         if (draft.selectedCountry)  return
       }
@@ -1261,7 +1261,7 @@ function ApplyContent() {
               </div>
 
               <div className="space-y-3 mb-8">
-                {(['SUBMISSION', 'STANDARD', 'VIP'] as ServicePackage[]).map(k => {
+                {ACTIVE_PACKAGES.map(k => {
                   const p       = PACKAGES[k]
                   const isSelected = pkg === k
                   return (

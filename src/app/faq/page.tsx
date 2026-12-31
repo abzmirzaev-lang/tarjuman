@@ -36,7 +36,7 @@ const FAQ_RU: FAQCategory[] = [
   {
     id: 'process', icon: Clock, title: 'Процесс и сроки',
     items: [
-      { q: 'Как долго длится процесс поступления?', a: 'С нашей стороны подача занимает 6–48 часов в зависимости от пакета. Сам процесс рассмотрения университетом — от 2 недель до 4 месяцев. После положительного решения оформление визы занимает ещё 2–6 недель. Итого: рассчитывайте на 2–6 месяцев от первой заявки до въезда в страну.' },
+      { q: 'Как долго длится процесс поступления?', a: 'С нашей стороны перевод и подача занимают 1–3 рабочих дня. Сам процесс рассмотрения университетом — от 2 недель до 4 месяцев. После положительного решения оформление визы занимает ещё 2–6 недель. Итого: рассчитывайте на 2–6 месяцев от первой заявки до въезда в страну.' },
       { q: 'Когда открывается приём заявок?', a: 'Сроки приёма зависят от университета и меняются каждый год. Как правило: Саудовская Аравия — январь–март для осеннего семестра; ОАЭ — март–июнь. Мы отслеживаем актуальные дедлайны и уведомляем клиентов в Telegram-канале @tarjumanedu.' },
       { q: 'Могу ли я отслеживать статус своей заявки?', a: 'Да! В личном кабинете вы видите текущий статус в реальном времени, список всех загруженных документов, историю изменений и комментарии менеджера. При каждом обновлении статуса вы автоматически получаете уведомление в Telegram.' },
       { q: 'Что происходит после подачи заявки?', a: 'После подачи университет рассматривает документы и выносит решение: принят (мы высылаем письмо о зачислении), в ожидании (дополнительные документы или собеседование) или отклонён (мы помогаем понять причину и повторно подать). На каждом этапе ваш менеджер на связи.' },
@@ -54,7 +54,7 @@ const FAQ_RU: FAQCategory[] = [
   {
     id: 'payment', icon: CreditCard, title: 'Стоимость и оплата',
     items: [
-      { q: 'Сколько стоят ваши услуги?', a: `Три тарифа: Submission (${PRICE_STR.SUBMISSION}) — подача вашего готового пакета документов; Standard (${PRICE_STR.STANDARD}) — перевод + проверка + подача в течение 1–3 дней + поддержка после зачисления; VIP (${PRICE_STR.VIP}) — перевод + приоритетная подача за 12–24 часа + персональный менеджер + безлимитный чат. Обучение в университете оплачивается отдельно.` },
+      { q: 'Сколько стоят ваши услуги?', a: `Два тарифа: Standard (${PRICE_STR.STANDARD}) — перевод + проверка + подача в течение 1–3 дней + поддержка после зачисления; VIP (${PRICE_STR.VIP}) — всё то же, но без очереди + персональный менеджер + безлимитный чат. Обучение в университете оплачивается отдельно.` },
       { q: 'Какие способы оплаты принимаются?', a: 'Принимаем банковские карты (Visa, Mastercard), криптовалюту (USDT, BTC) и другие методы. После оплаты вы сразу получаете подтверждение на email и доступ в личный кабинет, где начинается работа.' },
       { q: 'Есть ли скрытые платежи или доплаты?', a: 'Нет. Цена пакета — фиксированная и включает все услуги, перечисленные в описании. Если для вашей ситуации потребуется что-то дополнительное (например, апостиль), мы предупредим об этом заранее до оплаты.' },
     ],
@@ -93,7 +93,7 @@ const FAQ_EN: FAQCategory[] = [
   {
     id: 'process', icon: Clock, title: 'Process & Timeline',
     items: [
-      { q: 'How long does the admission process take?', a: 'Our submission takes 6–48 hours depending on the package. The university review process takes 2 weeks to 4 months. After a positive decision, visa processing takes another 2–6 weeks. Total: expect 2–6 months from first application to entry.' },
+      { q: 'How long does the admission process take?', a: 'Translation and submission take us 1–3 business days. The university review process takes 2 weeks to 4 months. After a positive decision, visa processing takes another 2–6 weeks. Total: expect 2–6 months from first application to entry.' },
       { q: 'When does the application period open?', a: 'Deadlines depend on the university and change each year. Typically: Saudi Arabia — January–March for the fall semester; UAE — March–June. We track current deadlines and notify clients via the Telegram channel @tarjumanedu.' },
       { q: 'Can I track the status of my application?', a: 'Yes! In your dashboard you can see your real-time status, all uploaded documents, change history and manager comments. With each status update you automatically receive a Telegram notification.' },
       { q: 'What happens after the application is submitted?', a: 'After submission the university reviews the documents and makes a decision: accepted (we send the enrollment letter), pending (additional documents or interview) or rejected (we help identify the reason and resubmit). Your manager is available at every stage.' },
@@ -111,7 +111,7 @@ const FAQ_EN: FAQCategory[] = [
   {
     id: 'payment', icon: CreditCard, title: 'Pricing & Payment',
     items: [
-      { q: 'How much do your services cost?', a: `Three plans: Submission (${PRICE_STR.SUBMISSION}) — submission of your ready document package; Standard (${PRICE_STR.STANDARD}) — translation + review + submission within 1–3 days + post-enrollment support; VIP (${PRICE_STR.VIP}) — translation + priority submission in 12–24 hours + personal manager + unlimited chat. University tuition is paid separately.` },
+      { q: 'How much do your services cost?', a: `Two plans: Standard (${PRICE_STR.STANDARD}) — translation + review + submission within 1–3 days + post-enrollment support; VIP (${PRICE_STR.VIP}) — everything in Standard, without the queue + personal manager + unlimited chat. University tuition is paid separately.` },
       { q: 'What payment methods are accepted?', a: 'We accept bank cards (Visa, Mastercard), cryptocurrency (USDT, BTC) and other methods. After payment you immediately receive confirmation by email and access to your dashboard where work begins.' },
       { q: 'Are there hidden fees or extra charges?', a: 'No. The package price is fixed and includes all services listed in the description. If something extra is needed for your situation (e.g. apostille), we will inform you in advance before payment.' },
     ],
@@ -150,7 +150,7 @@ const FAQ_UZ: FAQCategory[] = [
   {
     id: 'process', icon: Clock, title: 'Jarayon va muddatlar',
     items: [
-      { q: "Qabul jarayoni qancha davom etadi?", a: "Bizning tomonimizdan topshirish paketga qarab 6–48 soat oladi. Universitetning ko'rib chiqish jarayoni 2 haftadan 4 oygacha. Ijobiy qarordan keyin viza rasmiylashtirilishi yana 2–6 hafta oladi. Jami: birinchi arizadan mamlakatga kirishgacha 2–6 oyga hisoblang." },
+      { q: "Qabul jarayoni qancha davom etadi?", a: "Bizning tomonimizdan tarjima va topshirish 1–3 ish kuni oladi. Universitetning ko'rib chiqish jarayoni 2 haftadan 4 oygacha. Ijobiy qarordan keyin viza rasmiylashtirilishi yana 2–6 hafta oladi. Jami: birinchi arizadan mamlakatga kirishgacha 2–6 oyga hisoblang." },
       { q: "Arizalar qabuli qachon boshlanadi?", a: "Qabul muddatlari universitetga bog'liq va har yili o'zgaradi. Odatda: Saudiya Arabistoni — kuzgi semestr uchun yanvar–mart; BAA — mart–iyun. Biz joriy muddatlarni kuzatib boramiz va mijozlarni @tarjumanedu Telegram kanalida xabardor qilamiz." },
       { q: "Arizamning holatini kuzatib bora olamanmi?", a: "Ha! Shaxsiy kabinetda siz real vaqt rejimida joriy holat, yuklangan barcha hujjatlar, o'zgarishlar tarixi va menejer izohlarini ko'rasiz. Har bir holat yangilanishida siz avtomatik ravishda Telegram orqali xabardor qilinasiz." },
       { q: "Ariza topshirilgandan keyin nima bo'ladi?", a: "Topshirishdan so'ng universitet hujjatlarni ko'rib chiqadi va qaror chiqaradi: qabul qilindi (biz qabul xatini yuboramiz), kutilmoqda (qo'shimcha hujjatlar yoki suhbat) yoki rad etildi (sababini tushunishga va qayta topshirishga yordam beramiz). Har bir bosqichda menejeringiz aloqada." },
@@ -168,7 +168,7 @@ const FAQ_UZ: FAQCategory[] = [
   {
     id: 'payment', icon: CreditCard, title: "Narx va to'lov",
     items: [
-      { q: "Xizmatlaringiz qancha turadi?", a: `Uch tarif: Submission (${PRICE_STR.SUBMISSION}) — tayyor hujjatlar paketingizni topshirish; Standard (${PRICE_STR.STANDARD}) — tarjima + tekshirish + 1–3 kun ichida topshirish + qabul keyin qo'llab-quvvatlash; VIP (${PRICE_STR.VIP}) — tarjima + 12–24 soat ichida ustuvor topshirish + shaxsiy menejer + cheksiz chat. Universitetdagi o'qish to'lovi alohida to'lanadi.` },
+      { q: "Xizmatlaringiz qancha turadi?", a: `Ikki tarif: Standard (${PRICE_STR.STANDARD}) — tarjima + tekshirish + 1–3 kun ichida topshirish + qabul keyin qo'llab-quvvatlash; VIP (${PRICE_STR.VIP}) — xuddi shu xizmatlar, lekin navbatsiz + shaxsiy menejer + cheksiz chat. Universitetdagi o'qish to'lovi alohida to'lanadi.` },
       { q: "Qanday to'lov usullari qabul qilinadi?", a: "Bank kartalar (Visa, Mastercard), kriptovalyuta (USDT, BTC) va boshqa usullarni qabul qilamiz. To'lovdan so'ng siz darhol email orqali tasdiqlash va ish boshlanadigan shaxsiy kabinetga kirish huquqini olasiz." },
       { q: "Yashirin to'lovlar yoki qo'shimcha to'lovlar bormi?", a: "Yo'q. Paket narxi belgilangan va tavsifda ko'rsatilgan barcha xizmatlarni o'z ichiga oladi. Agar sizning holatingiz uchun qo'shimcha narsa kerak bo'lsa (masalan, apostil), biz to'lovdan oldin oldindan xabardor qilamiz." },
     ],
