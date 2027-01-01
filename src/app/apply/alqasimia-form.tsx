@@ -493,9 +493,9 @@ export function AlQasimiaForm({ degreeType, lang, user, onBack }: AlQasimiaFormP
                   [
                     t('Отсутствие возврата средств.', 'Pul qaytarilmaydi.', 'No refunds.'),
                     t(
-                      'После оплаты денежные средства возврату не подлежат.',
-                      'To\'lovdan so\'ng pul qaytarilmaydi.',
-                      'Funds are non-refundable after payment.'
+                      'После оплаты денежные средства возврату не подлежат. Деньги возвращаются, только если мы не смогли выполнить свою работу.',
+                      'To\'lovdan so\'ng pul qaytarilmaydi. Pul faqat biz o\'z ishimizni bajara olmagan taqdirda qaytariladi.',
+                      'Funds are non-refundable after payment. A refund is made only if we were unable to do our work.'
                     ),
                   ],
                   [
