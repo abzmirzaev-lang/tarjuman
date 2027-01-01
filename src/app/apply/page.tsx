@@ -12,6 +12,7 @@ import { PACKAGES, ACTIVE_PACKAGES, DOCUMENT_LABELS } from '@/types'
 import type { AppLanguage, ServicePackage, DocumentType, UniversityRow } from '@/types'
 import { translations } from '@/i18n'
 import { getManagerRef } from '@/lib/managerRef'
+import { SAUDI_INTAKE_OPEN } from '@/lib/saudiIntake'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import { v4 as uuidv4 } from 'uuid'
@@ -802,7 +803,7 @@ function ApplyContent() {
               <div className="grid grid-cols-1 gap-3 mb-10">
                 {([
                   { code: 'AE', iso: 'ae', nameRu: 'ОАЭ',               nameEn: 'UAE',                 descRu: 'Современное образование в Дубае и Абу-Даби',    descEn: 'Modern education in Dubai & Abu Dhabi' },
-                  { code: 'SA', iso: 'sa', nameRu: 'Саудовская Аравия', nameEn: 'Saudi Arabia',       descRu: 'Ведущие исламские университеты мира',          descEn: "World's top Islamic universities" },
+                  { code: 'SA', iso: 'sa', nameRu: 'Саудовская Аравия', nameEn: 'Saudi Arabia',       descRu: 'Ведущие исламские университеты мира',          descEn: "World's top Islamic universities", closed: !SAUDI_INTAKE_OPEN },
                   { code: 'QA', iso: 'qa', nameRu: 'Катар',             nameEn: 'Qatar',               descRu: 'Образование мирового класса на Ближнем Востоке', descEn: 'World-class education in the Middle East', closed: true },
                   { code: 'KW', iso: 'kw', nameRu: 'Кувейт',            nameEn: 'Kuwait',              descRu: 'Стипендии и бесплатное обучение',               descEn: 'Scholarships & free education programs', closed: true },
                   { code: 'TR', iso: 'tr', nameRu: 'Турция',            nameEn: 'Turkey',              descRu: 'Доступное образование европейского уровня',      descEn: 'Affordable European-level education', closed: true },

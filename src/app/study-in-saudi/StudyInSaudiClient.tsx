@@ -12,6 +12,8 @@ import {
 import { Navbar } from '@/components/layout/Navbar'
 import { useLanguage } from '@/hooks/useLanguage'
 import { SAUDI_PACKAGES } from '@/lib/saudiPackages'
+import { SAUDI_INTAKE_OPEN } from '@/lib/saudiIntake'
+import { SaudiClosedNotice } from '@/components/SaudiClosedNotice'
 
 // ── Palette — Saudi Premium / Modern Islamic / Luxury Education (this page only) ──
 const GREEN_DEEP = '#0D3B2E'
@@ -111,25 +113,29 @@ function HeroSection() {
           Бесплатное обучение, стипендия и поддержка иностранных студентов в государственных университетах Королевства — от выбора программы до подачи документов.
         </motion.p>
 
-        <motion.div {...fadeUp(0.24)} className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link
-            href={APPLY_HREF}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl px-7 py-4 text-base font-bold text-[#092D23] shadow-lg transition-transform hover:scale-[1.02] sm:w-auto"
-            style={{ background: `linear-gradient(135deg, ${GOLD}, #E6C978)` }}
-          >
-            Подать заявку
-            <ArrowRight className="h-5 w-5" aria-hidden="true" />
-          </Link>
-          <a
-            href={TELEGRAM_HREF}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-white/25 px-7 py-4 text-base font-bold text-white transition-colors hover:bg-white/10 sm:w-auto"
-          >
-            Связаться с менеджером
-            <Send className="h-5 w-5" aria-hidden="true" />
-          </a>
-        </motion.div>
+        {SAUDI_INTAKE_OPEN ? (
+          <motion.div {...fadeUp(0.24)} className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Link
+              href={APPLY_HREF}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-2xl px-7 py-4 text-base font-bold text-[#092D23] shadow-lg transition-transform hover:scale-[1.02] sm:w-auto"
+              style={{ background: `linear-gradient(135deg, ${GOLD}, #E6C978)` }}
+            >
+              Подать заявку
+              <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            </Link>
+            <a
+              href={TELEGRAM_HREF}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-white/25 px-7 py-4 text-base font-bold text-white transition-colors hover:bg-white/10 sm:w-auto"
+            >
+              Связаться с менеджером
+              <Send className="h-5 w-5" aria-hidden="true" />
+            </a>
+          </motion.div>
+        ) : (
+          <SaudiClosedNotice className="mx-auto mt-9 max-w-2xl" />
+        )}
       </div>
     </section>
   )
@@ -841,12 +847,12 @@ export default function StudyInSaudiClient() {
       <UniversitiesSection />
       <SpecialtiesSection />
       <LanguageSection />
-      <ProcessSection />
+      {SAUDI_INTAKE_OPEN && <ProcessSection />}
       <DocumentsSection />
-      <PricingSection />
+      {SAUDI_INTAKE_OPEN && <PricingSection />}
       <ImportantSection />
-      <FinalCTASection />
-      <StickyMobileCTA />
+      {SAUDI_INTAKE_OPEN && <FinalCTASection />}
+      {SAUDI_INTAKE_OPEN && <StickyMobileCTA />}
     </main>
   )
 }

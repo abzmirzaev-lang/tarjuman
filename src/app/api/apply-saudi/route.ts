@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { notifyAdmin } from '@/lib/telegram'
 import { notifyManager } from '@/lib/managerNotify'
+import { SAUDI_INTAKE_OPEN } from '@/lib/saudiIntake'
 import { SAUDI_PACKAGES, SAUDI_PACKAGE_IDS, SaudiPackageId } from '@/lib/saudiPackages'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -15,6 +16,9 @@ function getSupabase() {
 }
 
 export async function POST(req: NextRequest) {
+  if (!SAUDI_INTAKE_OPEN) {
+    return NextResponse.json({ error: 'intake_closed' }, { status: 403 })
+  }
   try {
     const body = await req.json()
     const {

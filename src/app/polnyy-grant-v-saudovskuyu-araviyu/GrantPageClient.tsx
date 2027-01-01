@@ -11,6 +11,8 @@ import {
 } from 'lucide-react'
 import { Navbar } from '@/components/layout/Navbar'
 import { useLanguage } from '@/hooks/useLanguage'
+import { SAUDI_INTAKE_OPEN } from '@/lib/saudiIntake'
+import { SaudiClosedNotice } from '@/components/SaudiClosedNotice'
 import {
   GRANT_UNIVERSITIES, GRANT_BENEFITS, DEGREE_LEVELS, SPECIALTY_CATEGORIES,
   AUDIENCE, DOCUMENTS, PROCESS_STEPS, GRANT_FAQ,
@@ -71,14 +73,14 @@ export default function GrantPageClient() {
         <UniversitiesSection />
         <AudienceSection />
         <DocumentsSection />
-        <ProcessSection />
+        {SAUDI_INTAKE_OPEN && <ProcessSection />}
         <Why25Section />
         <SummarySection />
-        <FinalCTASection />
+        {SAUDI_INTAKE_OPEN && <FinalCTASection />}
         <FAQSection />
         <Disclaimer />
       </main>
-      <StickyMobileCTA />
+      {SAUDI_INTAKE_OPEN && <StickyMobileCTA />}
     </>
   )
 }
@@ -124,15 +126,19 @@ function HeroSection() {
             <span className="text-white font-semibold text-sm sm:text-base">До 25 факультетов в разных университетах</span>
           </motion.div>
 
+          {!SAUDI_INTAKE_OPEN && <SaudiClosedNotice className="mb-6 max-w-xl" />}
+
           <motion.div {...fadeUp(0.26)} className="flex flex-col sm:flex-row gap-3">
-            <Link
-              href={APPLY_HREF}
-              className="inline-flex items-center justify-center gap-2 font-bold px-7 py-4 rounded-2xl text-base transition-all duration-200 hover:-translate-y-0.5 text-white"
-              style={{ background: GOLD, color: GREEN_DARK, boxShadow: '0 12px 30px -8px rgba(201,164,76,0.55)' }}
-            >
-              Начать подачу
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+            {SAUDI_INTAKE_OPEN && (
+              <Link
+                href={APPLY_HREF}
+                className="inline-flex items-center justify-center gap-2 font-bold px-7 py-4 rounded-2xl text-base transition-all duration-200 hover:-translate-y-0.5 text-white"
+                style={{ background: GOLD, color: GREEN_DARK, boxShadow: '0 12px 30px -8px rgba(201,164,76,0.55)' }}
+              >
+                Начать подачу
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            )}
             <a
               href="#universities"
               className="inline-flex items-center justify-center gap-2 font-semibold px-7 py-4 rounded-2xl text-base border text-white transition-all duration-200 hover:-translate-y-0.5"
@@ -391,13 +397,15 @@ function UniversityCard({ uni, i }: { uni: (typeof GRANT_UNIVERSITIES)[number]; 
           <Home className="w-3.5 h-3.5" style={{ color: GOLD_TEXT }} /> Accommodation
           <Wallet className="w-3.5 h-3.5 ml-2" style={{ color: GOLD_TEXT }} /> Monthly stipend
         </div>
-        <Link
-          href={APPLY_HREF}
-          className="mt-2 w-full inline-flex items-center justify-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors"
-          style={{ background: GREEN_DEEP, color: '#fff' }}
-        >
-          Посмотреть программы
-        </Link>
+        {SAUDI_INTAKE_OPEN && (
+          <Link
+            href={APPLY_HREF}
+            className="mt-2 w-full inline-flex items-center justify-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors"
+            style={{ background: GREEN_DEEP, color: '#fff' }}
+          >
+            Посмотреть программы
+          </Link>
+        )}
       </div>
     </motion.div>
   )

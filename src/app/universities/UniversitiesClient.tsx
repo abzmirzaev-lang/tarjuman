@@ -1,4 +1,5 @@
 'use client'
+import { SAUDI_INTAKE_OPEN } from '@/lib/saudiIntake'
 import { useLanguage } from '@/hooks/useLanguage'
 import { useState, useEffect, Suspense } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -529,13 +530,19 @@ export function UniversitiesClient({ initialUnis }: { initialUnis: UniversityRow
                       </div>
                       <div className="flex items-center justify-between pt-1">
                         <span className="text-xs text-brand-500 font-medium group-hover:underline">{detailLabel} →</span>
-                        <Link
-                          href={`/apply?university=${uni.id}&country=${uni.country}`}
-                          onClick={e => e.stopPropagation()}
-                          className="btn btn-primary btn-sm px-3 py-1.5 text-xs"
-                        >
-                          {applyLabel}
-                        </Link>
+                        {uni.country === 'SA' && !SAUDI_INTAKE_OPEN ? (
+                          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-red-100 text-red-600">
+                            {lang === 'ru' ? 'Приём закрыт' : lang === 'uz' ? 'Qabul yopiq' : 'Closed'}
+                          </span>
+                        ) : (
+                          <Link
+                            href={`/apply?university=${uni.id}&country=${uni.country}`}
+                            onClick={e => e.stopPropagation()}
+                            className="btn btn-primary btn-sm px-3 py-1.5 text-xs"
+                          >
+                            {applyLabel}
+                          </Link>
+                        )}
                       </div>
                     </div>
                   </motion.div>
@@ -839,13 +846,19 @@ export function UniversitiesClient({ initialUnis }: { initialUnis: UniversityRow
                       {lang === 'ru' ? 'Сайт' : lang === 'uz' ? 'Veb-sayt' : 'Website'}
                     </a>
                   )}
-                  <Link
-                    href={`/apply?university=${selected.id}&country=${selected.country}`}
-                    className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-ink text-white rounded-xl text-sm font-semibold hover:bg-ink/80 transition-colors"
-                  >
-                    <GraduationCap className="w-4 h-4" />
-                    {applyLabel}
-                  </Link>
+                  {selected.country === 'SA' && !SAUDI_INTAKE_OPEN ? (
+                    <span className="flex-1 flex items-center justify-center px-4 py-3 rounded-xl text-sm font-semibold bg-red-100 text-red-600">
+                      {lang === 'ru' ? 'Приём закрыт' : lang === 'uz' ? 'Qabul yopiq' : 'Closed'}
+                    </span>
+                  ) : (
+                    <Link
+                      href={`/apply?university=${selected.id}&country=${selected.country}`}
+                      className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-ink text-white rounded-xl text-sm font-semibold hover:bg-ink/80 transition-colors"
+                    >
+                      <GraduationCap className="w-4 h-4" />
+                      {applyLabel}
+                    </Link>
+                  )}
                 </div>
               </motion.div>
             </motion.div>

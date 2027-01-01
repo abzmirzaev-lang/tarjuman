@@ -1,14 +1,16 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { SAUDI_INTAKE_OPEN } from '@/lib/saudiIntake'
+import { SaudiClosedNotice } from '@/components/SaudiClosedNotice'
 
 export const metadata: Metadata = {
   title: 'Стипендия в Саудовской Аравии для студентов из СНГ — Tarjuman Edu',
-  description: 'Полные стипендии в университетах Саудовской Аравии: бесплатное обучение, $300–500 в месяц, жильё. Исламский университет Медины, KSU, KAU. Помощь с подачей от $79.',
+  description: 'Полные стипендии в университетах Саудовской Аравии: бесплатное обучение, $300–500 в месяц, жильё. Исламский университет Медины, KSU, KAU.',
   keywords: ['стипендия Саудовская Аравия', 'бесплатное образование Саудовская Аравия', 'грант Саудовская Аравия', 'стипендия для узбекистанцев', 'stipendiya saudiya arabistoni', 'saudi arabia scholarship uzbekistan'],
   alternates: { canonical: 'https://tarjumanedu.com/stipendiya-saudovskaya-araviya' },
   openGraph: {
     title: 'Стипендия в Саудовской Аравии — Tarjuman Edu',
-    description: 'Полные стипендии: бесплатное обучение + $300–500/мес + жильё. Помощь с подачей.',
+    description: 'Полные стипендии: бесплатное обучение + $300–500/мес + жильё.',
     url: 'https://tarjumanedu.com/stipendiya-saudovskaya-araviya',
   },
 }
@@ -25,8 +27,10 @@ export default function Page() {
           Стипендия в Саудовской Аравии для студентов из СНГ
         </h1>
         <p className="text-lg text-muted mb-10 leading-relaxed">
-          Университеты Саудовской Аравии предоставляют одни из самых щедрых стипендий в мире для иностранных студентов. Tarjuman Edu помогает с подачей документов.
+          Университеты Саудовской Аравии предоставляют одни из самых щедрых стипендий в мире для иностранных студентов.
         </p>
+
+        {!SAUDI_INTAKE_OPEN && <SaudiClosedNotice className="mb-10" />}
 
         <div className="space-y-8">
 
@@ -88,24 +92,26 @@ export default function Page() {
             </ul>
           </section>
 
-          <section className="bg-white rounded-2xl border border-border p-6">
-            <h2 className="text-xl font-bold text-ink mb-2">Помощь с подачей на стипендию</h2>
-            <p className="text-muted mb-4 text-sm">Tarjuman Edu подготовит все документы и подаст заявку в университет за вас.</p>
-            <div className="grid grid-cols-2 gap-3 mb-4">
-              {[
-                { name: 'Стандарт', price: '$79' },
-                { name: 'VIP', price: '$99' },
-              ].map(t => (
-                <div key={t.name} className="text-center p-3 bg-[#F7F8FA] rounded-xl">
-                  <p className="font-bold text-ink text-sm">{t.name}</p>
-                  <p className="text-xl font-black text-brand-600">{t.price}</p>
-                </div>
-              ))}
-            </div>
-            <Link href="/apply-saudi" className="block w-full text-center py-3 bg-brand-400 text-ink font-bold rounded-xl hover:bg-brand-300 transition-colors">
-              Подать на стипендию
-            </Link>
-          </section>
+          {SAUDI_INTAKE_OPEN && (
+            <section className="bg-white rounded-2xl border border-border p-6">
+              <h2 className="text-xl font-bold text-ink mb-2">Помощь с подачей на стипендию</h2>
+              <p className="text-muted mb-4 text-sm">Tarjuman Edu подготовит все документы и подаст заявку в университет за вас.</p>
+              <div className="grid grid-cols-2 gap-3 mb-4">
+                {[
+                  { name: 'Стандарт', price: '$79' },
+                  { name: 'VIP', price: '$99' },
+                ].map(t => (
+                  <div key={t.name} className="text-center p-3 bg-[#F7F8FA] rounded-xl">
+                    <p className="font-bold text-ink text-sm">{t.name}</p>
+                    <p className="text-xl font-black text-brand-600">{t.price}</p>
+                  </div>
+                ))}
+              </div>
+              <Link href="/apply-saudi" className="block w-full text-center py-3 bg-brand-400 text-ink font-bold rounded-xl hover:bg-brand-300 transition-colors">
+                Подать на стипендию
+              </Link>
+            </section>
+          )}
 
         </div>
       </div>
