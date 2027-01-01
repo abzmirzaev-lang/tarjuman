@@ -2,9 +2,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: 'Study in Saudi Arabia — Tarjuman Edu | University Admission Help',
-  description: 'Apply to universities in Saudi Arabia and UAE from CIS countries. Document translation, application submission, full support. Al Qasimia, IUM, KSU, KAU. From $79.',
-  keywords: ['study in saudi arabia', 'university admission saudi arabia', 'apply saudi arabia university', 'study in uae', 'saudi arabia scholarship', 'al qasimia university apply', 'islamic university madinah'],
+  title: 'Study in Saudi Arabia — Tarjuman Edu',
+  description: 'Universities in Saudi Arabia for students from CIS countries: IUM, KSU, KAU. Admission is currently closed.',
+  keywords: ['study in saudi arabia', 'university admission saudi arabia', 'apply saudi arabia university', 'saudi arabia scholarship', 'islamic university madinah'],
   alternates: {
     canonical: 'https://tarjumanedu.com/study-in-saudi-arabia',
     languages: {
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Study in Saudi Arabia — Tarjuman Edu',
-    description: 'University admission help for CIS students. Document translation, application, guidance. From $79.',
+    description: 'Universities in Saudi Arabia for CIS students. Admission is currently closed.',
     url: 'https://tarjumanedu.com/study-in-saudi-arabia',
   },
 }
@@ -30,11 +30,19 @@ export default function Page() {
         </div>
 
         <h1 className="text-4xl font-black text-ink mb-4">
-          Study in Saudi Arabia & UAE — University Admissions for CIS Students
+          Study in Saudi Arabia: a guide for CIS students
         </h1>
         <p className="text-lg text-muted mb-10 leading-relaxed">
-          Tarjuman Edu helps students from Uzbekistan, Kazakhstan, Tajikistan, Kyrgyzstan, Azerbaijan and Russia apply to top universities in Saudi Arabia and UAE.
+          Information for students from Uzbekistan, Kazakhstan, Tajikistan, Kyrgyzstan, Azerbaijan and Russia.
         </p>
+
+        <section className="bg-amber-50 rounded-2xl border border-amber-200 p-6 mb-10">
+          <h2 className="text-xl font-bold text-ink mb-2">Admission to Saudi Arabia is currently closed</h2>
+          <p className="text-muted leading-relaxed">
+            We are not advising on Saudi Arabia or taking applications for it right now. The information below will help you prepare. Official website:{' '}
+            <a href="https://studyinsaudi.moe.gov.sa" target="_blank" rel="noopener noreferrer" className="text-brand-600 font-semibold hover:underline">studyinsaudi.moe.gov.sa</a>.
+          </p>
+        </section>
 
         <div className="space-y-8">
           <section>
@@ -59,7 +67,6 @@ export default function Page() {
             <h2 className="text-2xl font-bold text-ink mb-3">Top Universities</h2>
             <div className="grid grid-cols-2 gap-3">
               {[
-                { name: 'Al Qasimia University', city: 'Sharjah, UAE' },
                 { name: 'Islamic University of Madinah', city: 'Madinah, KSA' },
                 { name: 'King Saud University', city: 'Riyadh, KSA' },
                 { name: 'King Abdulaziz University', city: 'Jeddah, KSA' },
@@ -68,43 +75,6 @@ export default function Page() {
                   <p className="font-bold text-ink text-sm">{u.name}</p>
                   <p className="text-xs text-muted">{u.city}</p>
                 </div>
-              ))}
-            </div>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-bold text-ink mb-3">How We Help</h2>
-            <div className="space-y-3">
-              {[
-                { step: '01', title: 'University selection', desc: 'We help you choose the right university based on your grades, language level and goals.' },
-                { step: '02', title: 'Document translation', desc: 'All documents translated into Arabic — accepted by Saudi and UAE universities.' },
-                { step: '03', title: 'Application submission', desc: 'We submit your documents directly to the admissions office.' },
-                { step: '04', title: 'Visa support', desc: 'After acceptance, we guide you through the student visa process.' },
-              ].map(s => (
-                <div key={s.step} className="flex gap-4 bg-white rounded-xl border border-border p-4">
-                  <span className="text-2xl font-black text-brand-400">{s.step}</span>
-                  <div>
-                    <p className="font-bold text-ink">{s.title}</p>
-                    <p className="text-sm text-muted">{s.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section className="bg-white rounded-2xl border border-border p-6">
-            <h2 className="text-xl font-bold text-ink mb-4">Pricing</h2>
-            <div className="grid grid-cols-2 gap-4 mb-5">
-              {[
-                { name: 'Standard', price: '$79', desc: 'Translation + submission' },
-                { name: 'VIP', price: '$99', desc: 'Same, without the queue' },
-              ].map(t => (
-                <div key={t.name} className="text-center p-3 bg-[#F7F8FA] rounded-xl">
-                  <p className="font-bold text-ink">{t.name}</p>
-                  <p className="text-2xl font-black text-brand-600">{t.price}</p>
-                  <p className="text-xs text-muted">{t.desc}</p>
-                </div>
-              
               ))}
             </div>
           </section>
