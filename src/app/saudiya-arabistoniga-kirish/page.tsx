@@ -3,8 +3,8 @@ import Link from 'next/link'
 
 export const metadata: Metadata = {
   title: "Saudiya Arabistoniga o'qishga kirish — Tarjuman Edu",
-  description: "Saudiya Arabistoni va BAA universitetlariga hujjat topshirishda yordam. Tarjima, ariza, kuzatib borish. Al Qasimia, IUM, KSU, KAU. Narx $79 dan.",
-  keywords: ['saudiya arabistoniga kirish', 'saudiya arabistoni universiteti', 'BAA universiteti', 'arab universiteti qabul', 'hujjat topshirish saudiya', 'stipendiya saudiya arabistoni', 'al qasimia university'],
+  description: "Saudiya Arabistoni universitetlari va kerakli hujjatlar ro'yxati: IUM, KSU, KAU. Hozir qabul yopiq.",
+  keywords: ['saudiya arabistoniga kirish', 'saudiya arabistoni universiteti', 'arab universiteti qabul', 'hujjat topshirish saudiya', 'stipendiya saudiya arabistoni'],
   alternates: {
     canonical: 'https://tarjumanedu.com/saudiya-arabistoniga-kirish',
     languages: {
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Saudiya Arabistoniga o'qishga kirish — Tarjuman Edu",
-    description: "Universitetlarga hujjat topshirishda yordam. $79 dan boshlanadi.",
+    description: "Universitetlar va kerakli hujjatlar ro'yxati. Hozir qabul yopiq.",
     url: 'https://tarjumanedu.com/saudiya-arabistoniga-kirish',
   },
 }
@@ -30,11 +30,19 @@ export default function Page() {
         </div>
 
         <h1 className="text-4xl font-black text-ink mb-4">
-          Saudiya Arabistoni va BAA universitetlariga kirish
+          Saudiya Arabistoni universitetlariga kirish
         </h1>
         <p className="text-lg text-muted mb-10 leading-relaxed">
-          O'zbekiston, Qozog'iston, Tojikiston va boshqa MDH davlatlaridan kelgan talabalar uchun to'liq yordam.
+          O'zbekiston, Qozog'iston, Tojikiston va boshqa MDH davlatlaridan kelgan talabalar uchun ma'lumot.
         </p>
+
+        <section className="bg-amber-50 rounded-2xl border border-amber-200 p-6 mb-10">
+          <h2 className="text-xl font-bold text-ink mb-2">Saudiya Arabistoniga qabul hozir yopiq</h2>
+          <p className="text-muted leading-relaxed">
+            Hozir biz Saudiya Arabistoni bo'yicha maslahat bermaymiz va ariza qabul qilmaymiz. Quyida tayyorgarlik ko'rishingiz uchun ma'lumot va hujjatlar ro'yxati bor. Rasmiy sayt:{' '}
+            <a href="https://studyinsaudi.moe.gov.sa" target="_blank" rel="noopener noreferrer" className="text-brand-600 font-semibold hover:underline">studyinsaudi.moe.gov.sa</a>.
+          </p>
+        </section>
 
         <div className="space-y-8">
           <section>
@@ -45,7 +53,7 @@ export default function Page() {
                 "Ko'pchilik davlat universitetlari xorijiy talabalardan to'lov olmaydi",
                 "Dunyodagi eng yaxshi islom ta'limi",
                 "Xavfsiz muhit va kuchli muslim hamjamiyat",
-                "30+ universitetga ariza topshirish imkoniyati",
+                "Xorijiy talabalarni qabul qiladigan 30+ universitet",
               ].map((item, i) => (
                 <li key={i} className="flex items-start gap-2">
                   <span className="text-brand-400 font-bold mt-0.5">✓</span>
@@ -71,22 +79,6 @@ export default function Page() {
                 </li>
               ))}
             </ul>
-          </section>
-
-          <section className="bg-white rounded-2xl border border-border p-6">
-            <h2 className="text-xl font-bold text-ink mb-4">Narxlar</h2>
-            <div className="grid grid-cols-2 gap-4 mb-5">
-              {[
-                { name: 'Standart', price: '$79', desc: 'Tarjima + topshirish' },
-                { name: 'VIP', price: '$99', desc: 'Xuddi shu, navbatsiz' },
-              ].map(t => (
-                <div key={t.name} className="text-center p-3 bg-[#F7F8FA] rounded-xl">
-                  <p className="font-bold text-ink">{t.name}</p>
-                  <p className="text-2xl font-black text-brand-600">{t.price}</p>
-                  <p className="text-xs text-muted">{t.desc}</p>
-                </div>
-              ))}
-            </div>
           </section>
         </div>
       </div>

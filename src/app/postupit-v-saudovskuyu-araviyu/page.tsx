@@ -3,7 +3,7 @@ import Link from 'next/link'
 
 export const metadata: Metadata = {
   title: 'Как поступить в университет Саудовской Аравии — Tarjuman Edu',
-  description: 'Пошаговая инструкция как поступить в университет Саудовской Аравии из СНГ. Документы, сроки, стоимость. Al Qasimia, IUM, KSU, KAU. Помощь Tarjuman Edu от $79.',
+  description: 'Пошаговая инструкция как поступить в университет Саудовской Аравии из СНГ. Список документов и университетов: IUM, KSU, KAU. Приём сейчас закрыт.',
   keywords: ['поступить в Саудовскую Аравию', 'как поступить в университет Саудовской Аравии', 'поступление в Саудию', 'документы для поступления Саудовская Аравия', 'учёба в Саудовской Аравии'],
   alternates: {
     canonical: 'https://tarjumanedu.com/postupit-v-saudovskuyu-araviyu',
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Как поступить в университет Саудовской Аравии',
-    description: 'Пошаговая инструкция. Документы, сроки, стоимость. Tarjuman Edu помогает с $79.',
+    description: 'Список документов и университетов. Приём сейчас закрыт.',
     url: 'https://tarjumanedu.com/postupit-v-saudovskuyu-araviyu',
   },
 }
@@ -37,17 +37,23 @@ export default function Page() {
           Подробное руководство для студентов из Узбекистана, Казахстана, Таджикистана и других стран СНГ.
         </p>
 
+        <section className="bg-amber-50 rounded-2xl border border-amber-200 p-6 mb-10">
+          <h2 className="text-xl font-bold text-ink mb-2">Приём в Саудовскую Аравию сейчас закрыт</h2>
+          <p className="text-muted leading-relaxed">
+            Сейчас мы не консультируем по Саудовской Аравии и не принимаем туда заявки. Ниже список университетов и документов, чтобы вы могли подготовиться. Официальный сайт:{' '}
+            <a href="https://studyinsaudi.moe.gov.sa" target="_blank" rel="noopener noreferrer" className="text-brand-600 font-semibold hover:underline">studyinsaudi.moe.gov.sa</a>.
+          </p>
+        </section>
+
         <div className="space-y-8">
 
           <section>
             <h2 className="text-2xl font-bold text-ink mb-3">Шаг 1. Выберите университет</h2>
             <p className="text-muted leading-relaxed">
               В Саудовской Аравии более 30 университетов, принимающих иностранных студентов. Самые популярные:
-              <strong> Al Qasimia University</strong> (Шарджа),
               <strong> Исламский университет Медины</strong> (полная стипендия),
               <strong> King Saud University</strong>,
               <strong> King Abdulaziz University</strong>.
-              Мы помогаем выбрать университет под ваш уровень и цели.
             </p>
           </section>
 
@@ -67,52 +73,29 @@ export default function Page() {
           <section>
             <h2 className="text-2xl font-bold text-ink mb-3">Шаг 3. Переведите документы</h2>
             <p className="text-muted leading-relaxed">
-              Все документы должны быть переведены на арабский язык. <strong>Tarjuman Edu</strong> выполняет переводы, которые принимают университеты Саудовской Аравии и ОАЭ. Срок перевода — от 6 часов.
+              Все документы должны быть переведены на арабский язык. Их лучше подготовить заранее, до открытия приёма.
             </p>
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold text-ink mb-3">Шаг 4. Подайте заявку</h2>
+            <h2 className="text-2xl font-bold text-ink mb-3">Шаг 4. Дождитесь открытия приёма</h2>
             <p className="text-muted leading-relaxed">
-              Мы подаём документы напрямую в приёмную комиссию университета. Вы получаете доступ к личному кабинету, где можно отслеживать статус заявки в реальном времени.
+              Заявку можно подать, только когда приём открыт. Сейчас он закрыт.
             </p>
           </section>
 
           <section>
             <h2 className="text-2xl font-bold text-ink mb-3">Шаг 5. Получите ответ и оформите визу</h2>
             <p className="text-muted leading-relaxed">
-              После положительного решения университета мы помогаем с оформлением студенческой визы. Весь процесс от первого обращения до въезда в страну занимает 2–6 месяцев.
+              После положительного решения университета оформляется студенческая виза.
             </p>
-          </section>
-
-          <section className="bg-white rounded-2xl border border-border p-6">
-            <h2 className="text-xl font-bold text-ink mb-2">Сколько это стоит?</h2>
-            <p className="text-muted mb-4">Тарифы Tarjuman Edu:</p>
-            <div className="grid grid-cols-2 gap-4 mb-5">
-              {[
-                { name: 'Стандарт', price: '$79', desc: 'Перевод + подача' },
-                { name: 'VIP', price: '$99', desc: 'То же, но без очереди' },
-              ].map(t => (
-                <div key={t.name} className="text-center p-3 bg-[#F7F8FA] rounded-xl">
-                  <p className="font-bold text-ink">{t.name}</p>
-                  <p className="text-2xl font-black text-brand-600">{t.price}</p>
-                  <p className="text-xs text-muted">{t.desc}</p>
-                </div>
-              ))}
-            </div>
-            <Link
-              href="/apply-saudi"
-              className="block w-full text-center py-3 bg-brand-400 text-ink font-bold rounded-xl hover:bg-brand-300 transition-colors"
-            >
-              Начать поступление
-            </Link>
           </section>
 
           <section>
             <h2 className="text-2xl font-bold text-ink mb-3">Часто задаваемые вопросы</h2>
             <div className="space-y-4">
               {[
-                { q: 'Нужно ли знать арабский язык?', a: 'Нет. Большинство университетов предлагают подготовительный курс языка. Мы поможем выбрать программу на вашем уровне.' },
+                { q: 'Нужно ли знать арабский язык?', a: 'Нет. Большинство университетов предлагают подготовительный курс языка.' },
                 { q: 'Есть ли стипендии для иностранных студентов?', a: 'Да. Исламский университет Медины предоставляет полную стипендию: бесплатное обучение, проживание и $300–500 в месяц. Многие государственные университеты КСА также не взимают плату с иностранных студентов.' },
                 { q: 'Принимают ли без опыта работы?', a: 'Да, большинство программ бакалавриата и магистратуры доступны без опыта работы.' },
               ].map((item, i) => (
