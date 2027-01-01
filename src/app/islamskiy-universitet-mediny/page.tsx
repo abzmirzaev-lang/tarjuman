@@ -1,14 +1,16 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { SAUDI_INTAKE_OPEN } from '@/lib/saudiIntake'
+import { SaudiClosedNotice } from '@/components/SaudiClosedNotice'
 
 export const metadata: Metadata = {
   title: 'Исламский университет Медины (IUM) — Поступление | Tarjuman Edu',
-  description: 'Поступление в Исламский университет Медины. Полная стипендия: бесплатное обучение, $300–500 в месяц, жильё, авиабилеты. Помощь с документами от Tarjuman Edu.',
+  description: 'Поступление в Исламский университет Медины. Полная стипендия: бесплатное обучение, $300–500 в месяц, жильё, авиабилеты.',
   keywords: ['Исламский университет Медины', 'IUM поступление', 'Islamic University of Madinah', 'стипендия Медина', 'университет Медины для узбекистанцев', 'islamic university madinah admission cis'],
   alternates: { canonical: 'https://tarjumanedu.com/islamskiy-universitet-mediny' },
   openGraph: {
     title: 'Исламский университет Медины — Поступление | Tarjuman Edu',
-    description: 'Полная стипендия IUM: бесплатное обучение + $300–500/мес + жильё. Помощь с документами.',
+    description: 'Полная стипендия IUM: бесплатное обучение + $300–500/мес + жильё.',
     url: 'https://tarjumanedu.com/islamskiy-universitet-mediny',
   },
 }
@@ -27,6 +29,8 @@ export default function Page() {
         <p className="text-lg text-muted mb-10 leading-relaxed">
           Islamic University of Madinah (IUM) — один из самых престижных исламских университетов мира. Предоставляет полную стипендию иностранным студентам, включая студентов из Узбекистана, Казахстана и других стран СНГ.
         </p>
+
+        {!SAUDI_INTAKE_OPEN && <SaudiClosedNotice className="mb-10" />}
 
         <div className="space-y-8">
 
@@ -94,17 +98,19 @@ export default function Page() {
           <section>
             <h2 className="text-2xl font-bold text-ink mb-3">Важно знать</h2>
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900">
-              Конкурс в IUM очень высокий. Мы помогаем правильно оформить все документы и подготовить сильное досье, чтобы максимально увеличить шансы на поступление.
+              Конкурс в IUM очень высокий.
             </div>
           </section>
 
-          <section className="bg-white rounded-2xl border border-border p-6">
-            <h2 className="text-xl font-bold text-ink mb-2">Подать документы в IUM</h2>
-            <p className="text-muted text-sm mb-4">Tarjuman Edu поможет с переводом документов и подачей заявки в Исламский университет Медины.</p>
-            <Link href="/apply-saudi" className="block w-full text-center py-3 bg-brand-400 text-ink font-bold rounded-xl hover:bg-brand-300 transition-colors">
-              Начать поступление в IUM
-            </Link>
-          </section>
+          {SAUDI_INTAKE_OPEN && (
+            <section className="bg-white rounded-2xl border border-border p-6">
+              <h2 className="text-xl font-bold text-ink mb-2">Подать документы в IUM</h2>
+              <p className="text-muted text-sm mb-4">Tarjuman Edu поможет с переводом документов и подачей заявки в Исламский университет Медины.</p>
+              <Link href="/apply-saudi" className="block w-full text-center py-3 bg-brand-400 text-ink font-bold rounded-xl hover:bg-brand-300 transition-colors">
+                Начать поступление в IUM
+              </Link>
+            </section>
+          )}
         </div>
       </div>
     </main>
