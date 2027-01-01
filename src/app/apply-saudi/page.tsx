@@ -479,9 +479,9 @@ export default function ApplySaudiPage() {
                 </li>
                 <li>
                   {t(
-                    'Если после оплаты вы передумали подавать документы, возврат денежных средств не производится.',
-                    'Agar to\'lovdan so\'ng hujjat topshirishdan voz kechsangiz, pul qaytarilmaydi.',
-                    'If you change your mind about submitting your documents after payment, no refund will be issued.'
+                    'Если после оплаты вы передумали подавать документы, возврат денежных средств не производится. Деньги возвращаются, только если мы не смогли выполнить свою работу.',
+                    'Agar to\'lovdan so\'ng hujjat topshirishdan voz kechsangiz, pul qaytarilmaydi. Pul faqat biz o\'z ishimizni bajara olmagan taqdirda qaytariladi.',
+                    'If you change your mind about submitting your documents after payment, no refund will be issued. A refund is made only if we were unable to do our work.'
                   )}
                 </li>
                 <li>

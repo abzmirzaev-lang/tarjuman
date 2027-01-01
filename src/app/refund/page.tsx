@@ -14,7 +14,7 @@ const CONTENT: Record<Lang, {
     hero: { badge: 'Правовые документы', title: 'Политика возврата', updated: 'Последнее обновление: 31 декабря 2026 г.' },
     sections: [
       { title: `1. Общие положения`, content: `Оформляя и оплачивая заказ, вы подтверждаете, что ознакомились с этими условиями и принимаете их.\n\nКонтакт: support@tarjumanedu.com | @tarjumanedu` },
-      { title: `2. После оплаты деньги не возвращаются`, content: `После оплаты услуг TARJUMAN EDU денежные средства не возвращаются, в том числе если:\n— Вы передумали поступать;\n— Университет отказал в зачислении (решение принимает университет, не мы);\n— Вы предоставили неполные или недостоверные документы.` },
+      { title: `2. После оплаты деньги не возвращаются`, content: `После оплаты услуг TARJUMAN EDU денежные средства не возвращаются, в том числе если:\n— Вы передумали поступать;\n— Университет отказал в зачислении (решение принимает университет, не мы);\n— Вы предоставили неполные или недостоверные документы.\n\nДеньги возвращаются, только если мы не смогли выполнить свою работу: перевод документов и подачу заявки по вашему тарифу.` },
       { title: `3. До оплаты`, content: `Услуги оплачиваются полностью до начала работы. Пожалуйста, задайте нам все вопросы до оплаты: мы расскажем, подходите ли вы под условия и что входит в тариф.` },
       { title: '4. Чарджбэки (Chargeback)', content: `Мы призываем решать все вопросы напрямую через support@tarjumanedu.com до обращения в банк.\n\nЕсли чарджбэк инициирован без предварительного обращения к нам, мы вправе предоставить платёжной системе всю документацию об оказанной услуге (переписку, выполненные переводы, подтверждения подачи).\n\nНеобоснованные чарджбэки могут привести к ограничению возможности оплаты банковской картой в будущем.` },
       { title: '5. Изменение политики', content: `Актуальная версия — на странице /refund. Изменения не применяются к заказам, оформленным до их вступления в силу.` },
@@ -25,7 +25,7 @@ const CONTENT: Record<Lang, {
     hero: { badge: 'Huquqiy hujjatlar', title: 'Qaytarish siyosati', updated: 'Oxirgi yangilanish: 31 dekabr 2026 y.' },
     sections: [
       { title: `1. Umumiy qoidalar`, content: `Buyurtma berib va uni to'lab, siz ushbu shartlar bilan tanishganingizni va ularni qabul qilishingizni tasdiqlaysiz.\n\nAloqa: support@tarjumanedu.com | @tarjumanedu` },
-      { title: `2. To'lovdan so'ng pul qaytarilmaydi`, content: `TARJUMAN EDU xizmatlari uchun to'lovdan so'ng pul qaytarilmaydi, shu jumladan:\n— Siz o'qishga kirish fikridan qaytsangiz;\n— Universitet qabul qilishni rad etsa (qarorni universitet qabul qiladi, biz emas);\n— Siz to'liq bo'lmagan yoki noto'g'ri hujjatlar taqdim etsangiz.` },
+      { title: `2. To'lovdan so'ng pul qaytarilmaydi`, content: `TARJUMAN EDU xizmatlari uchun to'lovdan so'ng pul qaytarilmaydi, shu jumladan:\n— Siz o'qishga kirish fikridan qaytsangiz;\n— Universitet qabul qilishni rad etsa (qarorni universitet qabul qiladi, biz emas);\n— Siz to'liq bo'lmagan yoki noto'g'ri hujjatlar taqdim etsangiz.\n\nPul faqat biz o'z ishimizni bajara olmagan taqdirda qaytariladi: tarifingiz bo'yicha hujjatlar tarjimasi va ariza topshirish.` },
       { title: `3. To'lovdan oldin`, content: `Xizmatlar ish boshlanishidan oldin to'liq to'lanadi. Iltimos, barcha savollaringizni to'lovdan oldin bering: shartlarga mos kelishingizni va tarifga nima kirishini aytamiz.` },
       { title: "4. Siyosatga o'zgartirishlar", content: `Joriy versiya /refund sahifasida mavjud. O'zgartirishlar kuchga kirgunga qadar rasmiylashtirilgan buyurtmalarga tatbiq etilmaydi.` },
     ],
@@ -35,7 +35,7 @@ const CONTENT: Record<Lang, {
     hero: { badge: 'Legal Documents', title: 'Refund Policy', updated: 'Last updated: December 31, 2026' },
     sections: [
       { title: `1. General Provisions`, content: `By placing and paying for an order, you confirm that you have read and accept these terms.\n\nContact: support@tarjumanedu.com | @tarjumanedu` },
-      { title: `2. No refunds after payment`, content: `Once TARJUMAN EDU services are paid for, funds are not refunded, including when:\n— You change your mind about applying;\n— The university denies admission (the decision is made by the university, not us);\n— You provided incomplete or inaccurate documents.` },
+      { title: `2. No refunds after payment`, content: `Once TARJUMAN EDU services are paid for, funds are not refunded, including when:\n— You change your mind about applying;\n— The university denies admission (the decision is made by the university, not us);\n— You provided incomplete or inaccurate documents.\n\nA refund is made only if we were unable to do our work: the document translation and application submission included in your plan.` },
       { title: `3. Before you pay`, content: `Services are paid in full before work begins. Please ask us all your questions before paying: we will tell you whether you meet the requirements and what your plan includes.` },
       { title: '4. Policy Changes', content: `The current version is available at /refund. Changes do not apply to orders placed before they take effect.` },
     ],
