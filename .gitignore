@@ -29,3 +29,6 @@ next-env.d.ts
 
 # Supabase
 .supabase/
+
+# Local MCP config (holds API keys)
+.mcp.json
